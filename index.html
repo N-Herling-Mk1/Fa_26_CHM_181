@@ -132,6 +132,13 @@
        localStorage using the quiz's id, so the card shows how far you got. */
     const DECKS = [
       {
+        chapter: "Ch. 1", title: "Matter, Energy, and Measurement",
+        topics: ["Classifying matter", "Intensive / extensive", "Physical / chemical", "Energy & work", "SI units & prefixes", "Sig figs", "Dimensional analysis"],
+        meta: "53 questions · 75-slide deck", id: "chem181-quiz06-ch01-matter-measurement", total: 53,
+        href: "quizzes/quiz06-ch01-matter-measurement/index.html", slides: "ch01",
+        game: { href: "quizzes/quiz06-ch01-matter-measurement/prefix-match.html", label: "Prefix game" },
+      },
+      {
         chapter: "Ch. 8", title: "Introduction to Chemical Bonding",
         topics: ["Bond energetics", "Lewis symbols & octet", "Ion configurations", "Born–Haber", "Polarity", "Formal charge", "Bond enthalpies", "Resonance"],
         meta: "56 questions · 89-slide deck", id: "chem181-quiz02-ch08-bonding", total: 56,
@@ -245,6 +252,7 @@
           ${live ? `<span class="actions">
             <a class="go" href="${d.href}">${done ? (done === d.total ? "Review" : "Continue") : (d.verb || "Start quiz")} <b aria-hidden="true">→</b></a>
             ${newTab(d.href, d.chapter + " " + d.title)}
+            ${d.game ? `<a class="dl" href="${d.game.href}" title="Timed matching game">${d.game.label} ▶</a>` : ""}
           </span>` : ""}`;
         box.appendChild(card);
       });

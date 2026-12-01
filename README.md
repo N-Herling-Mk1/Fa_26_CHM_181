@@ -36,6 +36,11 @@ quizzes/
     index.html                     quiz page
     data.js                        questions, answer key, explanations for every option
     img/                           structure images cropped from the original quiz
+  quiz06-ch01-matter-measurement/
+    index.html                     quiz page
+    data.js                        53 questions from the Ch. 1 lecture deck (9 hidden slides included) + added table drills, keys, explanations
+    prefix-match.html              Prefix Match: timed click-to-pair game over the slide-47 SI prefix table (4 modes, best times per device)
+    img/                           figures cropped from the deck (molecules, classification flowchart, spheres)
   quiz02-ch08-chemical-bonding/
     index.html                     quiz page
     data.js                        56 questions (47 from the Ch. 8 lecture deck + 9 added), keys, explanations

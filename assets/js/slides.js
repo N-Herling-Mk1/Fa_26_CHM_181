@@ -5,7 +5,7 @@
 window.SLIDE_DECKS = [
   {
     key: "ch01", chapter: "Ch. 1", title: "Matter, Energy, and Measurement", file: "181.1_Ch_1_2026",
-    slides: 75, hidden: 16, pdfMB: 4.1, pptxMB: 11.6, quiz: null,
+    slides: 75, hidden: 16, pdfMB: 4.1, pptxMB: 11.6, quiz: "quizzes/quiz06-ch01-matter-measurement/index.html",
     topics: ["Course intro", "Classifying matter", "Physical & chemical properties", "Energy & work", "Units & uncertainty", "Sig figs", "Dimensional analysis"],
   },
   {
