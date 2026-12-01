@@ -11,13 +11,13 @@
   &nbsp;·&nbsp; https://n-herling-mk1.github.io/Fa_26_CHM_181/
 </p>
 
-Static study site for CHEM 181 (General Chemistry I): a navigation page, the lecture slide decks, one page per quiz, and one page per homework set. Plain HTML, CSS and JavaScript, no build step. It works when opened straight from disk (`file://`) or served with GitHub Pages.
+Static study site for CHEM 181 (General Chemistry I): a navigation page, the lecture slide decks, one page per quiz, one page per homework set, and the ACS study guide chapters. Plain HTML, CSS and JavaScript, no build step. It works when opened straight from disk (`file://`) or served with GitHub Pages.
 
 ## Layout
 
 ```
-index.html                         hub: top nav + five columns (deck quizzes | slide decks | practice exams | assignments | homework);
-                                   edit DECKS / EXAMS / OTHERS / HW here, slide decks in assets/js/slides.js
+index.html                         hub: top nav + six columns (deck quizzes | slide decks | practice exams | assignments | homework | ACS guide);
+                                   edit DECKS / EXAMS / OTHERS / HW / ACS here, slide decks in assets/js/slides.js
 assets/img/                        tab icon: favicon-32.png, favicon.ico (16/32/48), apple-touch-icon.png, icon-512.png;
                                    site-preview.png (README screenshot)
 assets/vendor/fonts/               Orbitron + Share Tech Mono (self-hosted, SIL OFL) for the hub's TRON Ares light style
@@ -52,10 +52,23 @@ quizzes/
     index.html                     quiz page
     data.js                        38 questions from the Ch. 11 lecture deck (16 hidden slides included), keys, explanations
     img/                           figures cropped from the deck (heating curve, vapor-pressure curves, phase diagrams)
+  exam01-mt1-f23/
+    index.html                     practice exam page
+    data.js                        Mid-term #1 (Fall 2023, form C): 29 questions with the key
+    img/                           exam figures (balloons, deflection plates, Cu chain), the exam's two reference pages
+  exam02-mt2-f23/
+    index.html                     practice exam page
+    data.js                        Mid-term #2 (Fall 2023, form C): 28 questions with the key
+    img/                           orbital diagrams I–V, the exam's reference page (constants, formulas, periodic table)
   exam03-mt3-f23/
     index.html                     practice exam page
     data.js                        Mid-term #3 (Fall 2023, form D): 29 questions with the key
     img/                           exam figures, the exam's information pages, redrawn MO diagram
+acs/                               ACS Exams General Chemistry study guide (personal study copy of purchased material)
+  acs-ch01-atomic-structure/
+    index.html                     chapter page (same engine as the quizzes)
+    data.js                        Ch. 1: study questions SQ-1..9 + practice questions PQ-1..30, guide key, own explanations
+    img/                           SQ-1 and PQ-16 figures redrawn as SVG, periodic table
 hw/
   hw-ch10-gases/
     index.html                     homework page (same engine and layout as the quizzes)
@@ -104,3 +117,11 @@ To finish a pending part, replace `pending` / `pendingNote` with `type`, `answer
 ## Hosting on GitHub Pages
 
 Settings → Pages → Deploy from branch → `main` / root. The `.nojekyll` file makes Pages serve the files as they are.
+
+## Adding an ACS chapter
+
+1. Copy `acs/acs-ch01-atomic-structure/` to `acs/acs-chNN-<name>/`.
+2. Rewrite `data.js`: study questions first (`title: "SQ-k"`, `mapLabel: "Sk"`), then practice questions (`title: "PQ-k"`, `mapLabel: "k"`); keys from the guide's answer page.
+3. In the root `index.html`, fill that chapter's `ACS` entry: `href`, `id`, `total`, `meta`, `topics`.
+
+The ACS guide and the course exam keys are course/purchased material. GitHub Pages sites are public, so keep that material out of a public repo if it should stay private.

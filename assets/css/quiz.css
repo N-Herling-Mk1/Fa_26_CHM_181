@@ -204,3 +204,6 @@ details.ref img { display: block; max-width: 100%; height: auto; margin-top: 8px
 .prompt .stem { display: block; padding: 8px 12px; margin: 0 0 10px; background: #eef7f9; border-left: 3px solid #7fc4d4; border-radius: 0 4px 4px 0; }
 .prompt .part { display: block; font-weight: 700; color: var(--ink-2); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; margin: 2px 0 4px; }
 .opts img { max-width: 100%; height: auto; }
+/* compact borderless two-column list inside a prompt (Mid-term 1 Q17 scales) */
+.prompt table.mini { border-collapse: collapse; margin: 6px 0 6px 14px; font-size: 14px; }
+.prompt table.mini td { padding: 1px 18px 1px 0; vertical-align: top; }
