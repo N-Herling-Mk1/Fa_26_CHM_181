@@ -37,9 +37,14 @@
     .ctl input[type=number] { width: 92px; font-family: var(--mono); font-size: 15px; padding: 5px 7px; border: 1px solid var(--line); }
     .ctl .hint { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
     .assumed { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: #fff; background: var(--ares-ink); padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
-    .labsplit { grid-column: 1 / -1; border: 1px dashed var(--line); padding: 10px 14px; }
-    .labsplit summary { cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; }
-    .labsplit .controls { margin: 12px 0 2px; }
+    .fixed { border: 1px solid var(--line); padding: 10px 14px; background: #fbfdfe; }
+    .fixed .v { font-family: var(--display); font-weight: 700; font-size: 20px; }
+    .locked { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: #fff; background: var(--green-ink); padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+    .req td.q { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .req td.q b { font-family: var(--display); font-weight: 900; font-size: 20px; color: var(--ink); }
+    .req td.q small { display: block; font-size: 12px; color: var(--muted); }
+    .howto { font-size: 14px; color: var(--ink-2); margin: 12px 0 0; line-height: 1.55; }
+    .howto b { color: var(--ink); }
     .chk { font-family: var(--mono); font-size: 13.5px; color: var(--ink-2); display: inline-flex; gap: 8px; align-items: center; }
 
     /* tables: one real row per entry */
@@ -111,7 +116,7 @@
       <p class="readout" id="readout" aria-live="polite"></p>
       <div class="tiles">
         <div class="tile"><div class="lab">Graded so far</div><div class="big" id="t-cur">—</div><div class="sub" id="t-cur-sub"></div></div>
-        <div class="tile"><div class="lab">With lab (assumed)</div><div class="big" id="t-lab">—</div><div class="sub" id="t-lab-sub"></div></div>
+        <div class="tile"><div class="lab">Lecture + lab, before final</div><div class="big" id="t-lab">—</div><div class="sub" id="t-lab-sub"></div></div>
         <div class="tile hot"><div class="lab">Final needed for A</div><div class="big" id="t-a">—</div><div class="sub" id="t-a-sub"></div></div>
         <div class="tile"><div class="lab">Final exam</div><div class="big" id="t-cd">—</div><div class="sub">Thu Dec 17 · 10:30 AM · 70 Q · 110 min</div></div>
       </div>
@@ -125,57 +130,42 @@
         <p>Final = 20% of the course, ACS first-term exam, 70 multiple-choice questions, curved with \(x = 25\) if the class raw average is below 73%.</p></div>
       <div class="panel"><div class="in">
         <div class="controls">
-          <div class="ctl">
-            <label for="lab">Lab grade % <span class="assumed">ASSUMED</span></label>
-            <div class="row"><input type="range" id="lab-r" min="80" max="100" step="0.1"><input type="number" id="lab" min="0" max="100" step="0.01"></div>
-            <div class="hint">Not posted until semester end. Default 98.50 = the Brightspace "Lab assignment" readout (worksheets). Signature reports, oral presentation and LPE are not posted. Split it below.</div>
+          <div class="fixed">
+            <label style="font-family:var(--mono);font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)">Lab grade <span class="locked">LOCKED</span></label>
+            <div class="v" id="lab-v">—</div>
+            <div class="hint" style="font-size:12.5px;color:var(--muted)">Lab work is complete; Brightspace posts the lab grade at semester end. Value = the "Lab assignment" readout. Edit <code>LAB_PCT</code> once the real number posts.</div>
           </div>
-          <div class="ctl">
-            <label for="avg">Class raw average on the final % <span class="assumed">ASSUMED</span></label>
+          <div class="fixed">
+            <label style="font-family:var(--mono);font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)">SI extra credit <span class="locked">LOCKED</span></label>
+            <div class="v">0.00%</div>
+            <div class="hint" style="font-size:12.5px;color:var(--muted)">No SI sessions attended. Nothing added to the course total.</div>
+          </div>
+          <div class="ctl" style="grid-column:1/-1">
+            <label for="avg">Class raw average on the final % <span class="assumed">ASSUMED</span> <span style="text-transform:none;letter-spacing:0">— the only unknown besides your own score</span></label>
             <div class="row"><input type="range" id="avg-r" min="40" max="80" step="0.1"><input type="number" id="avg" min="0" max="100" step="0.1"></div>
-            <div class="hint">Unknown until grading. Default 56.1 = ACS national average (syllabus §3.10). At ≥ 73 there is no curve. <label class="chk" style="text-transform:none;letter-spacing:0;display:inline-flex;margin:0"><input type="checkbox" id="nocurve"> ignore the curve (worst case)</label></div>
+            <div class="hint">Sets the size of the curve. Default 56.1 = ACS national average (syllabus §3.10). At 73 or above there is no curve. <label class="chk" style="text-transform:none;letter-spacing:0;display:inline-flex;margin:0"><input type="checkbox" id="nocurve"> ignore the curve everywhere (worst case)</label></div>
           </div>
-          <div class="ctl">
-            <label for="si">SI weeks attended (extra credit)</label>
-            <div class="row"><input type="range" id="si-r" min="0" max="14" step="1"><input type="number" id="si" min="0" max="14" step="1"></div>
-            <div class="hint">0.1% per week for up to 10 weeks, plus 0.5% at 10+ weeks (max 1.5%). Posted at semester end; default 0.</div>
-          </div>
-          <div class="ctl">
-            <label>Extra credit applied</label>
-            <div class="row"><output id="si-out" style="font-family:var(--display);font-weight:700;font-size:20px">0.00%</output></div>
-            <div class="hint">Added straight to the course total.</div>
-          </div>
-          <details class="labsplit">
-            <summary>Split the lab grade by syllabus component (overrides the single lab %)</summary>
-            <div class="controls" id="labparts"></div>
-            <label class="chk"><input type="checkbox" id="usesplit"> use the split</label>
-          </details>
         </div>
 
         <table class="req" aria-label="Final exam score needed per letter grade">
-          <thead><tr><th>Letter</th><th class="n">Cutoff</th><th class="n">Curved final needed</th><th class="n">Raw final needed</th><th class="n">Questions of 70</th><th>Status</th></tr></thead>
+          <thead><tr><th>Letter</th><th class="n">Course total needed</th><th class="n" id="h-curve">Right answers needed · with curve</th><th class="n">Right answers needed · no curve</th><th>Status</th></tr></thead>
           <tbody id="req"></tbody>
         </table>
-        <p class="note-line" id="req-note"></p>
+        <p class="howto" id="req-note"></p>
 
         <h3 style="font-family:var(--display);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:26px 0 4px">Course total vs raw final score</h3>
         <div class="legend"><span><i style="background:var(--earn)"></i>With curve (assumed class avg)</span><span><i style="background:var(--lost)"></i>No curve</span><span><i style="background:none;border-top:1px dashed #61727d;height:0"></i>Letter cutoffs</span></div>
         <div class="chart" id="chart"><svg id="svg" viewBox="0 0 900 340" role="img" aria-label="Course total percent as a function of raw final exam percent"></svg><div class="tip" id="tip"></div></div>
         <div class="whatif"><label for="wi">What if I score</label><input type="range" id="wi" min="0" max="70" step="1"><output id="wi-out"></output></div>
 
-        <h3 style="font-family:var(--display);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:26px 0 6px">Raw final needed for an A, by lab grade</h3>
-        <table aria-label="Raw final needed for an A at each lab grade">
-          <thead><tr><th class="n">Lab %</th><th class="n">With curve: raw %</th><th class="n">Questions of 70</th><th class="n">No curve: raw %</th><th class="n">Questions of 70</th></tr></thead>
-          <tbody id="sens"></tbody>
-        </table>
       </div></div>
     </section>
 
     <!-- 02 weight map -->
     <section id="col-weights" class="full" data-accent="cyan" aria-labelledby="h-w">
-      <div class="sec-head"><span class="idx">02 //</span><h2 id="h-w">Weight map</h2><p>Course weight per component: earned, lost, still open. Lab uses the assumed lab %.</p></div>
+      <div class="sec-head"><span class="idx">02 //</span><h2 id="h-w">Weight map</h2><p>Course weight per component: earned, lost, still open. Lab uses the locked lab %.</p></div>
       <div class="panel"><div class="in">
-        <div class="legend"><span><i style="background:var(--earn)"></i>Earned</span><span><i style="background:var(--lost)"></i>Lost</span><span><i style="background:repeating-linear-gradient(45deg,#dfe9ee 0 4px,#eef4f7 4px 8px)"></i>Open / assumed</span></div>
+        <div class="legend"><span><i style="background:var(--earn)"></i>Earned</span><span><i style="background:var(--lost)"></i>Lost</span><span><i style="background:repeating-linear-gradient(45deg,#dfe9ee 0 4px,#eef4f7 4px 8px)"></i>Open (the final)</span></div>
         <div id="wmap"></div>
       </div></div>
     </section>
@@ -202,12 +192,12 @@
     <section id="col-math" class="full" data-accent="violet" aria-labelledby="h-math">
       <div class="sec-head"><span class="idx">05 //</span><h2 id="h-math">How it's computed</h2><p>Syllabus §5.1 weights and §5.2 curve.</p></div>
       <div class="panel"><div class="in math">
-        <p>Course total, with \(C\) the weight already earned (homework, Lewis project, three midterms), \(L\) the lab fraction, \(F_c\) the curved final fraction and \(E\) the SI extra credit:</p>
-        $$T = C + 25\,L + 20\,F_c + E, \qquad C = \sum_{k=1}^{12}\frac{h_k}{h_k^{\max}} + 3\,\frac{\ell}{25} + \frac{40}{3}\sum_{j=1}^{3}\frac{m_j}{25}$$
+        <p>Course total, with \(C\) the weight already earned (homework, Lewis project, three midterms), \(L\) the lab fraction and \(F_c\) the curved final fraction (SI extra credit \(E = 0\)):</p>
+        $$T = C + 25\,L + 20\,F_c, \qquad C = \sum_{k=1}^{12}\frac{h_k}{h_k^{\max}} + 3\,\frac{\ell}{25} + \frac{40}{3}\sum_{j=1}^{3}\frac{m_j}{25}$$
         <p>Curve (only if the class raw average \(\langle n\rangle < 73\)), with \(x = 25\) for the final and \(y\) chosen so the curved average is 73:</p>
         $$n_c = y + \frac{100-y}{100-x}\,(n-x), \qquad y = \frac{73 - 100\,k}{1-k}, \quad k = \frac{\langle n\rangle - x}{100-x}$$
         <p>Curved final needed for cutoff \(T^\ast\), then inverted to the raw score:</p>
-        $$F_c^\ast = \frac{T^\ast - C - 25\,L - E}{20}\times 100, \qquad n^\ast = x + \left(F_c^\ast - y\right)\frac{100-x}{100-y}, \qquad q^\ast = \left\lceil \tfrac{70}{100}\,n^\ast \right\rceil$$
+        $$F_c^\ast = \frac{T^\ast - C - 25\,L}{20}\times 100, \qquad n^\ast = x + \left(F_c^\ast - y\right)\frac{100-x}{100-y}, \qquad q^\ast = \left\lceil \tfrac{70}{100}\,n^\ast \right\rceil$$
         <p>Cutoffs: A \(\ge 90.00\), B \(\ge 80.00\), C \(\ge 68.00\), D \(\ge 55.00\). Totals are taken to two decimals with no rounding to whole numbers (89.97 is a B).</p>
         <p class="note-line">Brightspace shows the lecture side as weight achieved out of 55 so far. The page recomputes it from the posted points; small differences are Brightspace's display rounding.</p>
       </div></div>
@@ -235,11 +225,13 @@
       ["Lab 10 Worksheet", 90, "−2.5 for accuracy"],
     ];
     const LAB_READOUT = 98.5; // Brightspace "LAB ASSIGNMENT" category readout
+    const LAB_PCT = LAB_READOUT; // lab is complete; replace with the posted lab grade at semester end
+    const SI_PCT = 0;            // no SI sessions attended
     const LAB_PARTS = [ // syllabus §5.1 lab weights (sum 25)
       { key: "ws", name: "Lab worksheets", w: 12.5, posted: "Readout 98.5%" },
-      { key: "sig", name: "Signature written reports (2)", w: 7.14, posted: "Not posted" },
-      { key: "lpe", name: "Lab performance evaluation (5)", w: 1.79, posted: "Not posted" },
-      { key: "oral", name: "Signature oral presentation", w: 3.57, posted: "Not posted" },
+      { key: "sig", name: "Signature written reports (2)", w: 7.14, posted: "Complete · posts at semester end" },
+      { key: "lpe", name: "Lab performance evaluation (5)", w: 1.79, posted: "Complete · posts at semester end" },
+      { key: "oral", name: "Signature oral presentation", w: 3.57, posted: "Complete · posts at semester end" },
     ];
     const CUTS = [["A", 90], ["B", 80], ["C", 68], ["D", 55]];
     const FINAL_AT = new Date("2026-12-17T10:30:00-07:00");
@@ -258,13 +250,10 @@
     const gtag = (g) => `<span class="grade g${g}">${g}</span>`;
 
     /* ===== state ===== */
-    const S = { lab: LAB_READOUT, avg: 56.1, si: 0, nocurve: false, usesplit: false, parts: { ws: LAB_READOUT, sig: LAB_READOUT, lpe: LAB_READOUT, oral: LAB_READOUT }, wi: 54 };
+    const S = { avg: 56.1, nocurve: false, wi: 54 };
 
-    function labPct() {
-      if (!S.usesplit) return S.lab;
-      return LAB_PARTS.reduce((t, p) => t + p.w * S.parts[p.key], 0) / 25;
-    }
-    const siPct = () => Math.min(S.si, 10) * 0.1 + (S.si >= 10 ? 0.5 : 0);
+    const labPct = () => LAB_PCT;
+    const siPct = () => SI_PCT;
 
     function curveY(avg) { const k = (avg - X) / (100 - X); return (73 - 100 * k) / (1 - k); }
     const curveOn = (nc) => !nc && S.avg < 73;
@@ -298,38 +287,37 @@
     function renderAll() {
       const L = labPct(), E = siPct(), withLab = C + 25 * L / 100;
       const y = curveY(S.avg);
-      $("si-out").textContent = f2(E) + "%";
+      $("lab-v").textContent = f2(L) + "% → " + f2(25 * L / 100) + " of 25";
       $("t-cur").textContent = f2(C) + " / 55";
       $("t-cur-sub").textContent = `${f2(100 * C / 55)}% of graded weight · ${letter(100 * C / 55)} pace`;
       $("t-lab").textContent = f2(withLab + E) + " / 80";
-      $("t-lab-sub").textContent = `lab ${f2(L)}% · ${f2(100 * (withLab + E) / 80)}% of 80`;
+      $("t-lab-sub").textContent = `${f2(100 * (withLab + E) / 80)}% of 80 · lab + SI locked`;
       const a = need(90, S.nocurve);
+      const a0 = need(90, true);
       $("t-a").textContent = a.state === "need" ? `${a.q} / 70` : a.state === "lock" ? "LOCKED" : "OUT";
-      $("t-a-sub").textContent = a.state === "need" ? `raw ${f2(a.n)}% · curved ${f2(a.fc)}%${S.nocurve ? " · no curve" : ""}` : "";
-      $("readout").textContent = `SYS // C = ${f2(C)} of 55 · lab ${f2(L)}% → ${f2(25 * L / 100)} of 25 · SI +${f2(E)} · final open: 20 · ` +
+      $("t-a-sub").textContent = a.state === "need" ? (curveOn(S.nocurve) ? `right, with curve · ${a0.state === "need" ? a0.q : "—"} if no curve` : "right · no curve") : "";
+      $("readout").textContent = `SYS // C = ${f2(C)} of 55 · lab ${f2(L)}% → ${f2(25 * L / 100)} of 25 (locked) · SI 0 · final open: 20 · ` +
         (S.nocurve || S.avg >= 73 ? "curve: off" : `curve: class avg ${f2(S.avg)} → y = ${f2(y)}`);
 
-      // requirement table
+      // requirement table: right answers needed (of 70), with and without the curve
+      const on = curveOn(S.nocurve);
+      $("h-curve").textContent = on ? `Right answers needed · curve (class avg ${f2(S.avg)}%)` : "Right answers needed · curve (off)";
+      const cell = (r) => r.state === "lock" ? `<td class="q"><b>0</b><small>any score</small></td>`
+        : r.state === "out" ? `<td class="q"><b>—</b><small>not reachable</small></td>`
+        : `<td class="q"><b>${r.q}</b><small>${f2(100 * r.q / NQ)}% correct</small></td>`;
       $("req").innerHTML = CUTS.map(([g, c]) => {
-        const r = need(c, S.nocurve);
-        const st = r.state === "lock" ? `<span class="lock">◆ locked: reached even with 0 on the final</span>`
-          : r.state === "out" ? `<span class="out">✕ out of reach (needs ${f2(r.fc)}% curved)</span>` : "open";
-        return `<tr class="${g === "A" ? "target" : ""}"><td>${gtag(g)}</td><td class="n">≥ ${f2(c)}</td>
-          <td class="n">${r.state === "need" ? f2(r.fc) + "%" : "—"}</td><td class="n">${r.state === "need" ? (r.n <= 0 ? "any &gt; 0" : f2(r.n) + "%") : "—"}</td>
-          <td class="n">${r.state === "need" ? r.q : "—"}</td><td class="state">${st}</td></tr>`;
+        const r1 = need(c, false), r0 = need(c, true);
+        const best = on ? r1 : r0;
+        const st = r0.state === "lock" ? `<span class="lock">◆ secured: you get at least this even with 0 on the final</span>`
+          : best.state === "out" ? `<span class="out">✕ out of reach</span>`
+          : on ? `in play: ${best.q}–${r0.q} right depending on the curve` : `in play: ${r0.q} right`;
+        return `<tr class="${g === "A" ? "target" : ""}"><td>${gtag(g)}</td><td class="n">≥ ${f2(c)}%</td>
+          ${on ? cell(r1) : `<td class="q"><b>—</b><small>curve off</small></td>`}${cell(r0)}<td class="state">${st}</td></tr>`;
       }).join("");
-      $("req-note").textContent = S.nocurve || S.avg >= 73
-        ? "No curve applied: raw = curved."
-        : `Curve applied with assumed class average ${f2(S.avg)}% → y = ${f2(y)}. A higher class average shrinks the curve; at 73% or above it disappears. Use "ignore the curve" for the worst case.`;
-
-      // lab sensitivity table: one row per lab %
-      $("sens").innerHTML = [90, 92, 94, 96, 98, 98.5, 100].map((lp) => {
-        const keep = { lab: S.lab, use: S.usesplit }; S.lab = lp; S.usesplit = false;
-        const c1 = need(90, false), c0 = need(90, true);
-        S.lab = keep.lab; S.usesplit = keep.use;
-        const cell = (r) => r.state === "need" ? `<td class="n">${f2(r.n)}</td><td class="n">${r.q}</td>` : `<td class="n">${r.state === "lock" ? "locked" : "out"}</td><td class="n">—</td>`;
-        return `<tr><td class="n">${f2(lp)}</td>${S.nocurve || S.avg >= 73 ? `<td class="n">(off)</td><td class="n">—</td>` : cell(c1)}${cell(c0)}</tr>`;
-      }).join("");
+      $("req-note").innerHTML = `<b>How to read this.</b> The only thing left that moves your grade is how many of the 70 final questions you get right. ` +
+        `<b>No curve</b> is the worst case (the class averages 73% or more, so scores stand as they are). ` +
+        (on ? `<b>With curve</b> assumes the class averages ${f2(S.avg)}% raw; the syllabus curve then raises every score, so ${a.state === "need" ? `${a.q} right (${f2(100 * a.q / NQ)}%) counts as ${f2(curved(100 * a.q / NQ, false))}%` : "fewer right answers are needed"}. ` : "") +
+        (on ? `Your real target for an A sits between the two columns.` : `Curve is off: the no-curve column is the target.`);
 
       renderWeights(L, E);
       renderChart();
@@ -351,9 +339,8 @@
         wrow("Lewis Structure project", 3, lewW, 0) +
         wrow("Midterm exams (3)", 40, exW, 0) +
         wrow("Final exam (ACS)", 20, 0, 20) +
-        `<div class="wrow"><div class="wl"><b>Lab <span class="assumed">ASSUMED ${f2(L)}%</span></b><span>${f2(labE)} projected · ${f2(25 - labE)} projected loss · of 25.00</span></div>
-          <div class="wbar"><i class="p" style="width:${100 * labE / 25}%;box-shadow:inset 0 -4px 0 var(--earn)"></i><i class="p" style="width:${100 * (25 - labE) / 25}%;box-shadow:inset 0 -4px 0 var(--lost)"></i></div></div>` +
-        `<p class="note-line">Max possible total right now: ${f2(C + 25 * L / 100 + 20 + E)}% (100% on the final). SI extra credit: +${f2(E)}.</p>`;
+        wrow("Lab (complete, posts at semester end)", 25, labE, 0) +
+        `<p class="note-line">Max possible total right now: ${f2(C + 25 * L / 100 + 20 + E)}% (70 of 70 on the final). SI extra credit: none.</p>`;
     }
 
     /* ===== chart: total vs raw final ===== */
@@ -419,7 +406,7 @@
         if (fb) l += `<tr><td colspan="3" class="fb">↳ ${fb}</td></tr>`;
       });
       l += `<tr class="pending"><td>Lab grade (populated at semester end)</td><td class="n">— / 100</td><td></td></tr>`;
-      l += `<tr class="pending"><td>SI attendance extra credit (populated at semester end)</td><td class="n">— / 15</td><td></td></tr>`;
+      l += `<tr><td>SI attendance extra credit · none attended</td><td class="n">0</td><td></td></tr>`;
       $("lab-t").innerHTML = l;
       $("labw").innerHTML = LAB_PARTS.map((p) => `<tr><td>${p.name}</td><td class="n">${f2(p.w)}%</td><td>${p.posted}</td></tr>`).join("")
         + `<tr class="tot"><td>Lab total</td><td class="n">25.00%</td><td></td></tr>`;
@@ -433,14 +420,8 @@
       r.addEventListener("input", () => set(parse(r.value)));
       n.addEventListener("change", () => set(parse(n.value)));
     }
-    bindPair("lab-r", "lab", "lab");
     bindPair("avg-r", "avg", "avg");
-    bindPair("si-r", "si", "si", (v) => parseInt(v, 10));
     $("nocurve").addEventListener("change", (e) => { S.nocurve = e.target.checked; renderAll(); });
-    $("usesplit").addEventListener("change", (e) => { S.usesplit = e.target.checked; renderAll(); });
-    $("labparts").innerHTML = LAB_PARTS.map((p) => `<div class="ctl"><label for="lp-${p.key}">${p.name} · ${f2(p.w)}%${p.key === "ws" ? "" : ' <span class="assumed">ASSUMED</span>'}</label>
-      <div class="row"><input type="number" id="lp-${p.key}" min="0" max="100" step="0.1" value="${S.parts[p.key]}"><span class="hint">${p.posted}</span></div></div>`).join("");
-    LAB_PARTS.forEach((p) => $("lp-" + p.key).addEventListener("change", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { S.parts[p.key] = v; renderAll(); } }));
     $("wi").value = S.wi;
     $("wi").addEventListener("input", (e) => { S.wi = parseInt(e.target.value, 10); renderChart(); renderWhatIf(); });
 
