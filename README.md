@@ -27,6 +27,10 @@ assets/
   js/quiz-engine.js                shared quiz renderer, grader and explanation panel
   js/slides.js                     slide-deck list (SLIDE_DECKS), read by the hub and the slide viewer
   vendor/katex/                    KaTeX 0.16 + mhchem + auto-render, bundled for offline use (MIT)
+periodic/
+  index.html                       interactive periodic table + 3D element scan (own mini-site: css/, js/, data/elements.json,
+                                   assets/icons/; see periodic/README.md). Opens in a new tab from the hub nav. Needs http(s), not file://;
+                                   loads three.js r128 and Google Fonts from CDNs
 grades/
   index.html                       grade ledger: posted grades, syllabus weights, final-exam score needed per letter
                                    (lab %, class-average curve and SI weeks are adjustable assumptions); edit HW / EXAMS / LAB in its script
