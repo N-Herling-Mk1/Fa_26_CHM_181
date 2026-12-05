@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grade Ledger · CHEM 181</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/hub.css">
+  <style>
+    /* Grade ledger: reuses hub.css (TRON Ares light). Chart colors validated with the dataviz palette checker:
+       earned / curve series #0090b0, lost / no-curve series #c8200a (both PASS on white). */
+    :root { --earn: #0090b0; --lost: #c8200a; --pend: #dfe9ee; }
+    .wrap.narrow { max-width: 1320px; }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+    .full { grid-column: 1 / -1; }
+    .panel { position: relative; background: var(--line); padding: 1px;
+      clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+    .panel > .in { background: #fff; padding: 20px 22px;
+      clip-path: polygon(calc(var(--cut) - .4px) 0, 100% 0, 100% calc(100% - var(--cut) + .4px), calc(100% - var(--cut) + .4px) 100%, 0 100%, 0 calc(var(--cut) - .4px)); }
+
+    /* stat tiles in the hero */
+    .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+    .tile { border: 1px solid var(--line); background: #fff; padding: 12px 16px; }
+    .tile .lab { font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .tile .big { font-family: var(--display); font-weight: 900; font-size: 30px; letter-spacing: .03em; line-height: 1.15; color: var(--ink); }
+    .tile .sub { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+    .tile.hot { border-color: var(--ares); box-shadow: inset 3px 0 0 var(--ares); }
+
+    /* controls */
+    .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; margin-bottom: 18px; }
+    .ctl label { display: block; font-family: var(--mono); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 4px; }
+    .ctl .row { display: flex; align-items: center; gap: 10px; }
+    .ctl input[type=range] { flex: 1; accent-color: var(--ares); }
+    .ctl input[type=number] { width: 92px; font-family: var(--mono); font-size: 15px; padding: 5px 7px; border: 1px solid var(--line); }
+    .ctl .hint { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .assumed { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: #fff; background: var(--ares-ink); padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+    .labsplit { grid-column: 1 / -1; border: 1px dashed var(--line); padding: 10px 14px; }
+    .labsplit summary { cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; }
+    .labsplit .controls { margin: 12px 0 2px; }
+    .chk { font-family: var(--mono); font-size: 13.5px; color: var(--ink-2); display: inline-flex; gap: 8px; align-items: center; }
+
+    /* tables: one real row per entry */
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th { text-align: left; font-family: var(--mono); font-weight: 400; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+      border-bottom: 2px solid var(--acc); padding: 6px 8px; }
+    td { padding: 7px 8px; border-bottom: 1px solid #e6eff3; }
+    td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    tr.sub td { background: #f4f9fb; font-weight: 700; }
+    tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); }
+    tr.pending td { color: var(--muted); }
+    .grade { display: inline-block; min-width: 26px; text-align: center; font-family: var(--display); font-weight: 900; font-size: 13px; padding: 1px 6px; border: 1px solid currentColor; }
+    .gA { color: var(--green-ink); } .gB { color: var(--cyan-ink); } .gC { color: var(--amber-ink); } .gD, .gE { color: var(--ares-ink); }
+    .note-line { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+    .fb { font-size: 12.5px; color: var(--ink-2); font-style: italic; }
+
+    /* requirement table */
+    .req td.state { font-family: var(--mono); font-size: 13px; }
+    .lock { color: var(--green-ink); } .out { color: var(--ares-ink); }
+    .req tr.target td { background: color-mix(in srgb, var(--ares) 7%, white); }
+
+    /* weight map */
+    .wbar { display: flex; height: 22px; gap: 2px; margin: 4px 0 2px; }
+    .wbar i { display: block; height: 100%; }
+    .wbar .e { background: var(--earn); } .wbar .l { background: var(--lost); }
+    .wbar .p { background: repeating-linear-gradient(45deg, var(--pend) 0 6px, #eef4f7 6px 12px); }
+    .wrow { margin-bottom: 14px; }
+    .wrow .wl { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 13.5px; color: var(--ink-2); }
+    .wrow .wl b { font-family: var(--display); font-size: 13.5px; letter-spacing: .04em; color: var(--ink); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); margin: 4px 0 12px; }
+    .legend i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: 0; }
+
+    /* chart */
+    .chart { position: relative; }
+    .chart svg { width: 100%; height: auto; display: block; }
+    .chart .tip { position: absolute; pointer-events: none; background: #0d1a22; color: #fff; font-family: var(--mono); font-size: 12.5px; line-height: 1.45;
+      padding: 7px 10px; white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; }
+    .chart .tip.on { opacity: 1; }
+    .whatif { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 10px; font-family: var(--mono); font-size: 14px; }
+    .whatif input[type=range] { flex: 1; min-width: 180px; accent-color: var(--earn); }
+    .whatif output { font-family: var(--display); font-weight: 700; font-size: 15px; }
+
+    .math p { margin: 8px 0; }
+    .math .katex-display { margin: 10px 0; overflow-x: auto; overflow-y: hidden; }
+
+    @media (max-width: 1080px) { .grid2 { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .tiles, .controls { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body id="top">
+  <nav class="topnav" aria-label="Site">
+    <div class="wrap narrow topnav-row">
+      <a class="home-btn" href="../index.html" title="Back to the study hub"><span aria-hidden="true">⌂</span> Home</a>
+      <span class="topnav-links">
+        <a href="#col-final">Final targets</a>
+        <a href="#col-weights">Weight map</a>
+        <a href="#col-lecture">Lecture ledger</a>
+        <a href="#col-lab">Lab ledger</a>
+        <a href="#col-math">Math</a>
+      </span>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap narrow">
+      <p class="kicker">CHEM 181 // Fall 2026 // Brightspace snapshot 2026-12-05</p>
+      <h1>Grade Ledger</h1>
+      <p class="lede">Every posted grade, the syllabus weights, and what the ACS final has to deliver for each letter. Set the lab and curve assumptions in panel 01; everything downstream recomputes.</p>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <div class="tiles">
+        <div class="tile"><div class="lab">Graded so far</div><div class="big" id="t-cur">—</div><div class="sub" id="t-cur-sub"></div></div>
+        <div class="tile"><div class="lab">With lab (assumed)</div><div class="big" id="t-lab">—</div><div class="sub" id="t-lab-sub"></div></div>
+        <div class="tile hot"><div class="lab">Final needed for A</div><div class="big" id="t-a">—</div><div class="sub" id="t-a-sub"></div></div>
+        <div class="tile"><div class="lab">Final exam</div><div class="big" id="t-cd">—</div><div class="sub">Thu Dec 17 · 10:30 AM · 70 Q · 110 min</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap narrow grid2">
+    <!-- 01 final targets -->
+    <section id="col-final" class="full" data-accent="ares" aria-labelledby="h-final">
+      <div class="sec-head"><span class="idx">01 //</span><h2 id="h-final">Final exam targets</h2>
+        <p>Final = 20% of the course, ACS first-term exam, 70 multiple-choice questions, curved with \(x = 25\) if the class raw average is below 73%.</p></div>
+      <div class="panel"><div class="in">
+        <div class="controls">
+          <div class="ctl">
+            <label for="lab">Lab grade % <span class="assumed">ASSUMED</span></label>
+            <div class="row"><input type="range" id="lab-r" min="80" max="100" step="0.1"><input type="number" id="lab" min="0" max="100" step="0.01"></div>
+            <div class="hint">Not posted until semester end. Default 98.50 = the Brightspace "Lab assignment" readout (worksheets). Signature reports, oral presentation and LPE are not posted. Split it below.</div>
+          </div>
+          <div class="ctl">
+            <label for="avg">Class raw average on the final % <span class="assumed">ASSUMED</span></label>
+            <div class="row"><input type="range" id="avg-r" min="40" max="80" step="0.1"><input type="number" id="avg" min="0" max="100" step="0.1"></div>
+            <div class="hint">Unknown until grading. Default 56.1 = ACS national average (syllabus §3.10). At ≥ 73 there is no curve. <label class="chk" style="text-transform:none;letter-spacing:0;display:inline-flex;margin:0"><input type="checkbox" id="nocurve"> ignore the curve (worst case)</label></div>
+          </div>
+          <div class="ctl">
+            <label for="si">SI weeks attended (extra credit)</label>
+            <div class="row"><input type="range" id="si-r" min="0" max="14" step="1"><input type="number" id="si" min="0" max="14" step="1"></div>
+            <div class="hint">0.1% per week for up to 10 weeks, plus 0.5% at 10+ weeks (max 1.5%). Posted at semester end; default 0.</div>
+          </div>
+          <div class="ctl">
+            <label>Extra credit applied</label>
+            <div class="row"><output id="si-out" style="font-family:var(--display);font-weight:700;font-size:20px">0.00%</output></div>
+            <div class="hint">Added straight to the course total.</div>
+          </div>
+          <details class="labsplit">
+            <summary>Split the lab grade by syllabus component (overrides the single lab %)</summary>
+            <div class="controls" id="labparts"></div>
+            <label class="chk"><input type="checkbox" id="usesplit"> use the split</label>
+          </details>
+        </div>
+
+        <table class="req" aria-label="Final exam score needed per letter grade">
+          <thead><tr><th>Letter</th><th class="n">Cutoff</th><th class="n">Curved final needed</th><th class="n">Raw final needed</th><th class="n">Questions of 70</th><th>Status</th></tr></thead>
+          <tbody id="req"></tbody>
+        </table>
+        <p class="note-line" id="req-note"></p>
+
+        <h3 style="font-family:var(--display);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:26px 0 4px">Course total vs raw final score</h3>
+        <div class="legend"><span><i style="background:var(--earn)"></i>With curve (assumed class avg)</span><span><i style="background:var(--lost)"></i>No curve</span><span><i style="background:none;border-top:1px dashed #61727d;height:0"></i>Letter cutoffs</span></div>
+        <div class="chart" id="chart"><svg id="svg" viewBox="0 0 900 340" role="img" aria-label="Course total percent as a function of raw final exam percent"></svg><div class="tip" id="tip"></div></div>
+        <div class="whatif"><label for="wi">What if I score</label><input type="range" id="wi" min="0" max="70" step="1"><output id="wi-out"></output></div>
+
+        <h3 style="font-family:var(--display);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:26px 0 6px">Raw final needed for an A, by lab grade</h3>
+        <table aria-label="Raw final needed for an A at each lab grade">
+          <thead><tr><th class="n">Lab %</th><th class="n">With curve: raw %</th><th class="n">Questions of 70</th><th class="n">No curve: raw %</th><th class="n">Questions of 70</th></tr></thead>
+          <tbody id="sens"></tbody>
+        </table>
+      </div></div>
+    </section>
+
+    <!-- 02 weight map -->
+    <section id="col-weights" class="full" data-accent="cyan" aria-labelledby="h-w">
+      <div class="sec-head"><span class="idx">02 //</span><h2 id="h-w">Weight map</h2><p>Course weight per component: earned, lost, still open. Lab uses the assumed lab %.</p></div>
+      <div class="panel"><div class="in">
+        <div class="legend"><span><i style="background:var(--earn)"></i>Earned</span><span><i style="background:var(--lost)"></i>Lost</span><span><i style="background:repeating-linear-gradient(45deg,#dfe9ee 0 4px,#eef4f7 4px 8px)"></i>Open / assumed</span></div>
+        <div id="wmap"></div>
+      </div></div>
+    </section>
+
+    <!-- 03 lecture ledger -->
+    <section id="col-lecture" data-accent="green" aria-labelledby="h-lec">
+      <div class="sec-head"><span class="idx">03 //</span><h2 id="h-lec">Lecture ledger</h2><p>75% of the course. Points as posted on Brightspace.</p></div>
+      <div class="panel"><div class="in">
+        <table aria-label="Lecture grades"><thead><tr><th>Item</th><th class="n">Points</th><th class="n">%</th><th class="n">Weight</th><th></th></tr></thead><tbody id="lec"></tbody></table>
+        <p class="note-line">Exam 2 (21.68) is non-integer: that score already carries a curve. Exams 1 and 3 posted as whole numbers.</p>
+      </div></div>
+    </section>
+
+    <!-- 04 lab ledger -->
+    <section id="col-lab" data-accent="amber" aria-labelledby="h-lab">
+      <div class="sec-head"><span class="idx">04 //</span><h2 id="h-lab">Lab ledger</h2><p>25% of the course. Lab instructor: Lexi Evans. Lab grade is populated at semester end.</p></div>
+      <div class="panel"><div class="in">
+        <table aria-label="Lab grades"><thead><tr><th>Item</th><th class="n">Score</th><th></th></tr></thead><tbody id="lab-t"></tbody></table>
+        <table style="margin-top:18px" aria-label="Lab weights"><thead><tr><th>Syllabus lab component</th><th class="n">Weight</th><th>Posted?</th></tr></thead><tbody id="labw"></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- 05 math -->
+    <section id="col-math" class="full" data-accent="violet" aria-labelledby="h-math">
+      <div class="sec-head"><span class="idx">05 //</span><h2 id="h-math">How it's computed</h2><p>Syllabus §5.1 weights and §5.2 curve.</p></div>
+      <div class="panel"><div class="in math">
+        <p>Course total, with \(C\) the weight already earned (homework, Lewis project, three midterms), \(L\) the lab fraction, \(F_c\) the curved final fraction and \(E\) the SI extra credit:</p>
+        $$T = C + 25\,L + 20\,F_c + E, \qquad C = \sum_{k=1}^{12}\frac{h_k}{h_k^{\max}} + 3\,\frac{\ell}{25} + \frac{40}{3}\sum_{j=1}^{3}\frac{m_j}{25}$$
+        <p>Curve (only if the class raw average \(\langle n\rangle < 73\)), with \(x = 25\) for the final and \(y\) chosen so the curved average is 73:</p>
+        $$n_c = y + \frac{100-y}{100-x}\,(n-x), \qquad y = \frac{73 - 100\,k}{1-k}, \quad k = \frac{\langle n\rangle - x}{100-x}$$
+        <p>Curved final needed for cutoff \(T^\ast\), then inverted to the raw score:</p>
+        $$F_c^\ast = \frac{T^\ast - C - 25\,L - E}{20}\times 100, \qquad n^\ast = x + \left(F_c^\ast - y\right)\frac{100-x}{100-y}, \qquad q^\ast = \left\lceil \tfrac{70}{100}\,n^\ast \right\rceil$$
+        <p>Cutoffs: A \(\ge 90.00\), B \(\ge 80.00\), C \(\ge 68.00\), D \(\ge 55.00\). Totals are taken to two decimals with no rounding to whole numbers (89.97 is a B).</p>
+        <p class="note-line">Brightspace shows the lecture side as weight achieved out of 55 so far. The page recomputes it from the posted points; small differences are Brightspace's display rounding.</p>
+      </div></div>
+    </section>
+  </main>
+
+  <footer class="wrap narrow foot"><p>Grades as posted on Brightspace 2026-12-05. To update: edit <code>HW</code>, <code>EXAMS</code>, <code>LAB</code> at the top of the script in <code>grades/index.html</code>.</p></footer>
+
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script>
+    /* ===== posted grades (Brightspace, 2026-12-05) ===== */
+    const HW = [
+      ["Homework 1", 39.97, 40], ["Homework 2", 49.97, 50], ["Homework 3", 61, 61], ["Homework 4", 42.96, 44],
+      ["Homework 5", 54, 54], ["Homework 6", 41.83, 42], ["Homework 7", 48, 48], ["Homework 8", 46.75, 47],
+      ["Homework 9", 49.93, 50], ["Homework 10", 46.98, 47], ["Homework 11", 41, 41], ["Homework 12", 14, 14],
+    ];
+    const LEWIS = ["Lewis Structure Project", 25, 25];
+    const EXAMS = [["Exam 1", 24, 25], ["Exam 2", 21.68, 25], ["Exam 3", 20, 25]];
+    const LAB = [
+      ["Lab 1 Safety Exam", 100], ["Lab Agreement", 100], ["Lab 2 Worksheet", 96], ["Lab 3 Worksheet", 98],
+      ["Lab 4 Worksheet", 100, "No worries on the late submission - good catch!"], ["Lab 5 Worksheet", 98],
+      ["Lab 6 Session 1 Worksheet", 100], ["Lab 6 Session 2 Worksheet", 100], ["Lab 7 Worksheet", 100],
+      ["Lab 8 Worksheet", 100], ["Lab 9 Session 1 Worksheet", 100], ["Lab 9 Session 2 Worksheet", 100],
+      ["Lab 10 Worksheet", 90, "−2.5 for accuracy"],
+    ];
+    const LAB_READOUT = 98.5; // Brightspace "LAB ASSIGNMENT" category readout
+    const LAB_PARTS = [ // syllabus §5.1 lab weights (sum 25)
+      { key: "ws", name: "Lab worksheets", w: 12.5, posted: "Readout 98.5%" },
+      { key: "sig", name: "Signature written reports (2)", w: 7.14, posted: "Not posted" },
+      { key: "lpe", name: "Lab performance evaluation (5)", w: 1.79, posted: "Not posted" },
+      { key: "oral", name: "Signature oral presentation", w: 3.57, posted: "Not posted" },
+    ];
+    const CUTS = [["A", 90], ["B", 80], ["C", 68], ["D", 55]];
+    const FINAL_AT = new Date("2026-12-17T10:30:00-07:00");
+    const X = 25, NQ = 70;
+
+    /* ===== fixed part of the total ===== */
+    const hwW = HW.reduce((t, [, p, m]) => t + p / m, 0);           // 12 x weight 1
+    const lewW = 3 * LEWIS[1] / LEWIS[2];
+    const exW = EXAMS.reduce((t, [, p, m]) => t + (40 / 3) * p / m, 0);
+    const C = hwW + lewW + exW;                                     // out of 55
+
+    const $ = (id) => document.getElementById(id);
+    const f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
+    const t2 = (v) => Math.round(v * 100) / 100;                    // two-decimal course total
+    const letter = (T) => { const t = t2(T); for (const [g, c] of CUTS) if (t >= c) return g; return "E"; };
+    const gtag = (g) => `<span class="grade g${g}">${g}</span>`;
+
+    /* ===== state ===== */
+    const S = { lab: LAB_READOUT, avg: 56.1, si: 0, nocurve: false, usesplit: false, parts: { ws: LAB_READOUT, sig: LAB_READOUT, lpe: LAB_READOUT, oral: LAB_READOUT }, wi: 54 };
+
+    function labPct() {
+      if (!S.usesplit) return S.lab;
+      return LAB_PARTS.reduce((t, p) => t + p.w * S.parts[p.key], 0) / 25;
+    }
+    const siPct = () => Math.min(S.si, 10) * 0.1 + (S.si >= 10 ? 0.5 : 0);
+
+    function curveY(avg) { const k = (avg - X) / (100 - X); return (73 - 100 * k) / (1 - k); }
+    const curveOn = (nc) => !nc && S.avg < 73;
+    function curved(n, nc) {              // raw % -> curved %
+      if (n <= 0) return 0;
+      if (!curveOn(nc)) return n;
+      const y = curveY(S.avg);
+      return Math.max(0, Math.min(100, y + (100 - y) * (n - X) / (100 - X)));
+    }
+    function rawFor(fc, nc) {             // curved % needed -> raw %
+      if (!curveOn(nc)) return fc;
+      const y = curveY(S.avg);
+      return X + (fc - y) * (100 - X) / (100 - y);
+    }
+    const total = (nRaw, nc) => C + 25 * labPct() / 100 + 20 * curved(nRaw, nc) / 100 + siPct();
+
+    function need(cut, nc) {
+      const fc = (cut - C - 25 * labPct() / 100 - siPct()) / 20 * 100;
+      if (fc <= 0) return { state: "lock", fc };
+      if (fc > 100) return { state: "out", fc };
+      let n = rawFor(fc, nc);
+      let q = Math.max(1, Math.ceil(NQ * n / 100 - 1e-9));
+      // verify by forward pass on whole questions (curve is linear but question count is discrete)
+      while (q > 1 && t2(total(100 * (q - 1) / NQ, nc)) >= cut) q--;
+      while (q <= NQ && t2(total(100 * q / NQ, nc)) < cut) q++;
+      if (q > NQ) return { state: "out", fc };
+      return { state: "need", fc, n: Math.max(n, 0), q };
+    }
+
+    /* ===== render ===== */
+    function renderAll() {
+      const L = labPct(), E = siPct(), withLab = C + 25 * L / 100;
+      const y = curveY(S.avg);
+      $("si-out").textContent = f2(E) + "%";
+      $("t-cur").textContent = f2(C) + " / 55";
+      $("t-cur-sub").textContent = `${f2(100 * C / 55)}% of graded weight · ${letter(100 * C / 55)} pace`;
+      $("t-lab").textContent = f2(withLab + E) + " / 80";
+      $("t-lab-sub").textContent = `lab ${f2(L)}% · ${f2(100 * (withLab + E) / 80)}% of 80`;
+      const a = need(90, S.nocurve);
+      $("t-a").textContent = a.state === "need" ? `${a.q} / 70` : a.state === "lock" ? "LOCKED" : "OUT";
+      $("t-a-sub").textContent = a.state === "need" ? `raw ${f2(a.n)}% · curved ${f2(a.fc)}%${S.nocurve ? " · no curve" : ""}` : "";
+      $("readout").textContent = `SYS // C = ${f2(C)} of 55 · lab ${f2(L)}% → ${f2(25 * L / 100)} of 25 · SI +${f2(E)} · final open: 20 · ` +
+        (S.nocurve || S.avg >= 73 ? "curve: off" : `curve: class avg ${f2(S.avg)} → y = ${f2(y)}`);
+
+      // requirement table
+      $("req").innerHTML = CUTS.map(([g, c]) => {
+        const r = need(c, S.nocurve);
+        const st = r.state === "lock" ? `<span class="lock">◆ locked: reached even with 0 on the final</span>`
+          : r.state === "out" ? `<span class="out">✕ out of reach (needs ${f2(r.fc)}% curved)</span>` : "open";
+        return `<tr class="${g === "A" ? "target" : ""}"><td>${gtag(g)}</td><td class="n">≥ ${f2(c)}</td>
+          <td class="n">${r.state === "need" ? f2(r.fc) + "%" : "—"}</td><td class="n">${r.state === "need" ? (r.n <= 0 ? "any &gt; 0" : f2(r.n) + "%") : "—"}</td>
+          <td class="n">${r.state === "need" ? r.q : "—"}</td><td class="state">${st}</td></tr>`;
+      }).join("");
+      $("req-note").textContent = S.nocurve || S.avg >= 73
+        ? "No curve applied: raw = curved."
+        : `Curve applied with assumed class average ${f2(S.avg)}% → y = ${f2(y)}. A higher class average shrinks the curve; at 73% or above it disappears. Use "ignore the curve" for the worst case.`;
+
+      // lab sensitivity table: one row per lab %
+      $("sens").innerHTML = [90, 92, 94, 96, 98, 98.5, 100].map((lp) => {
+        const keep = { lab: S.lab, use: S.usesplit }; S.lab = lp; S.usesplit = false;
+        const c1 = need(90, false), c0 = need(90, true);
+        S.lab = keep.lab; S.usesplit = keep.use;
+        const cell = (r) => r.state === "need" ? `<td class="n">${f2(r.n)}</td><td class="n">${r.q}</td>` : `<td class="n">${r.state === "lock" ? "locked" : "out"}</td><td class="n">—</td>`;
+        return `<tr><td class="n">${f2(lp)}</td>${S.nocurve || S.avg >= 73 ? `<td class="n">(off)</td><td class="n">—</td>` : cell(c1)}${cell(c0)}</tr>`;
+      }).join("");
+
+      renderWeights(L, E);
+      renderChart();
+      renderWhatIf();
+    }
+
+    function wrow(name, w, earned, open) {
+      const lost = Math.max(0, w - earned - open);
+      const pc = (v) => (100 * v / w) + "%";
+      return `<div class="wrow"><div class="wl"><b>${name}</b><span>${f2(earned)} earned · ${f2(lost)} lost · ${f2(open)} open · of ${f2(w)}</span></div>
+        <div class="wbar" title="${name}: ${f2(earned)} earned, ${f2(lost)} lost, ${f2(open)} open of ${f2(w)}">
+          ${earned > 0 ? `<i class="e" style="width:${pc(earned)}"></i>` : ""}${lost > 0.005 ? `<i class="l" style="width:${pc(lost)}"></i>` : ""}${open > 0 ? `<i class="p" style="width:${pc(open)}"></i>` : ""}
+        </div></div>`;
+    }
+    function renderWeights(L, E) {
+      const labE = 25 * L / 100;
+      $("wmap").innerHTML =
+        wrow("Homework 1–12", 12, hwW, 0) +
+        wrow("Lewis Structure project", 3, lewW, 0) +
+        wrow("Midterm exams (3)", 40, exW, 0) +
+        wrow("Final exam (ACS)", 20, 0, 20) +
+        `<div class="wrow"><div class="wl"><b>Lab <span class="assumed">ASSUMED ${f2(L)}%</span></b><span>${f2(labE)} projected · ${f2(25 - labE)} projected loss · of 25.00</span></div>
+          <div class="wbar"><i class="p" style="width:${100 * labE / 25}%;box-shadow:inset 0 -4px 0 var(--earn)"></i><i class="p" style="width:${100 * (25 - labE) / 25}%;box-shadow:inset 0 -4px 0 var(--lost)"></i></div></div>` +
+        `<p class="note-line">Max possible total right now: ${f2(C + 25 * L / 100 + 20 + E)}% (100% on the final). SI extra credit: +${f2(E)}.</p>`;
+    }
+
+    /* ===== chart: total vs raw final ===== */
+    const W = 900, H = 340, M = { l: 54, r: 70, t: 14, b: 40 };
+    const xs = (n) => M.l + (W - M.l - M.r) * n / 100;
+    let yLo = 60;
+    const ys = (v) => M.t + (H - M.t - M.b) * (1 - (v - yLo) / (100 - yLo));
+    function renderChart() {
+      const svg = $("svg");
+      const lo0 = total(0, true);
+      yLo = Math.max(0, Math.min(60, Math.floor((lo0 - 4) / 10) * 10));
+      let g = "";
+      for (let v = yLo; v <= 100; v += 10) g += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="#e6eff3"/><text x="${M.l - 8}" y="${ys(v) + 4}" text-anchor="end" font-family="Share Tech Mono, monospace" font-size="12" fill="#61727d">${v}</text>`;
+      for (let n = 0; n <= 100; n += 10) g += `<text x="${xs(n)}" y="${H - M.b + 18}" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="12" fill="#61727d">${n}</text>`;
+      g += `<text x="${(M.l + W - M.r) / 2}" y="${H - 4}" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="12" fill="#3a4a55">RAW FINAL % (70 questions)</text>`;
+      g += `<text x="14" y="${(M.t + H - M.b) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(M.t + H - M.b) / 2})" font-family="Share Tech Mono, monospace" font-size="12" fill="#3a4a55">COURSE TOTAL %</text>`;
+      for (const [L, c] of CUTS) if (c >= yLo) g += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(c)}" y2="${ys(c)}" stroke="#61727d" stroke-dasharray="4 4"/><text x="${W - M.r + 6}" y="${ys(c) + 4}" font-family="Orbitron, sans-serif" font-weight="700" font-size="12" fill="#0d1a22">${L} ${c}</text>`;
+      const path = (nc) => { let d = ""; for (let n = 0; n <= 100; n += 0.5) d += (d ? "L" : "M") + xs(n).toFixed(1) + " " + ys(total(n, nc)).toFixed(1); return d; };
+      g += `<path d="${path(true)}" fill="none" stroke="#c8200a" stroke-width="2"/>`;
+      if (!S.nocurve && S.avg < 73) g += `<path d="${path(false)}" fill="none" stroke="#0090b0" stroke-width="2"/>`;
+      g += `<line id="xh" x1="0" x2="0" y1="${M.t}" y2="${H - M.b}" stroke="#0d1a22" stroke-width="1" opacity="0"/>`;
+      g += `<circle id="mk1" r="5" fill="#0090b0" stroke="#fff" stroke-width="2" opacity="0"/><circle id="mk0" r="5" fill="#c8200a" stroke="#fff" stroke-width="2" opacity="0"/>`;
+      const wn = 100 * S.wi / NQ;
+      g += `<circle cx="${xs(wn)}" cy="${ys(total(wn, S.nocurve))}" r="6" fill="none" stroke="#0d1a22" stroke-width="2"/>`;
+      g += `<rect id="hit" x="${M.l}" y="${M.t}" width="${W - M.l - M.r}" height="${H - M.t - M.b}" fill="transparent"/>`;
+      svg.innerHTML = g;
+      const hit = $("hit"), tip = $("tip");
+      hit.addEventListener("mousemove", (ev) => {
+        const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
+        const q = Math.round(Math.max(0, Math.min(1, (sx - M.l) / (W - M.l - M.r))) * NQ), n = 100 * q / NQ;
+        const t1 = total(n, false), t0 = total(n, true), on = !S.nocurve && S.avg < 73;
+        $("xh").setAttribute("x1", xs(n)); $("xh").setAttribute("x2", xs(n)); $("xh").setAttribute("opacity", .35);
+        const m1 = $("mk1"), m0 = $("mk0");
+        m1.setAttribute("cx", xs(n)); m1.setAttribute("cy", ys(t1)); m1.setAttribute("opacity", on ? 1 : 0);
+        m0.setAttribute("cx", xs(n)); m0.setAttribute("cy", ys(t0)); m0.setAttribute("opacity", 1);
+        tip.innerHTML = `${q}/70 correct · raw ${f2(n)}%<br>` + (on ? `curved ${f2(curved(n, false))}% → total ${f2(t1)} ${letter(t1)}<br>` : "") + `no curve → total ${f2(t0)} ${letter(t0)}`;
+        tip.style.left = (xs(n) * r.width / W) + "px"; tip.style.top = (ys(on ? t1 : t0) * r.height / H) + "px"; tip.classList.add("on");
+      });
+      hit.addEventListener("mouseleave", () => { tip.classList.remove("on"); ["xh", "mk1", "mk0"].forEach((id) => $(id).setAttribute("opacity", 0)); });
+    }
+    function renderWhatIf() {
+      const n = 100 * S.wi / NQ, t = total(n, S.nocurve);
+      $("wi-out").innerHTML = `${S.wi}/70 (raw ${f2(n)}%${!S.nocurve && S.avg < 73 ? `, curved ${f2(curved(n, false))}%` : ""}) → total ${f2(t)} ${gtag(letter(t))}`;
+    }
+
+    /* ===== ledgers (static) ===== */
+    function renderLedgers() {
+      const row = (name, p, m, w, wmax) => `<tr><td>${name}</td><td class="n">${p} / ${m}</td><td class="n">${f2(100 * p / m)}</td><td class="n">${f2(w)} / ${f2(wmax)}</td><td>${gtag(letter(100 * p / m))}</td></tr>`;
+      let h = `<tr class="sub"><td colspan="3">Homework (12%)</td><td class="n">${f2(hwW)} / 12.00</td><td>${gtag(letter(100 * hwW / 12))}</td></tr>`;
+      HW.forEach(([n, p, m]) => h += row(n, p, m, p / m, 1));
+      h += `<tr class="sub"><td colspan="3">Lewis Structures (3%)</td><td class="n">${f2(lewW)} / 3.00</td><td>${gtag("A")}</td></tr>`;
+      h += row(...LEWIS, lewW, 3);
+      h += `<tr class="sub"><td colspan="3">Midterm exams (40%)</td><td class="n">${f2(exW)} / 40.00</td><td>${gtag(letter(100 * exW / 40))}</td></tr>`;
+      EXAMS.forEach(([n, p, m]) => h += row(n, p, m, (40 / 3) * p / m, 40 / 3));
+      h += `<tr class="sub pending"><td colspan="3">Semester final exam (20%)</td><td class="n">— / 20.00</td><td></td></tr>`;
+      h += `<tr class="pending"><td>Final Exam · Thu Dec 17</td><td class="n">— / 100</td><td class="n">—</td><td class="n">—</td><td></td></tr>`;
+      h += `<tr class="tot"><td colspan="3">Lecture graded so far</td><td class="n">${f2(C)} / 55.00</td><td>${gtag(letter(100 * C / 55))}</td></tr>`;
+      $("lec").innerHTML = h;
+
+      let l = `<tr class="sub"><td>Lab assignment (Brightspace readout)</td><td class="n">${f2(LAB_READOUT)}%</td><td>${gtag(letter(LAB_READOUT))}</td></tr>`;
+      LAB.forEach(([n, s, fb]) => {
+        l += `<tr><td>${n}</td><td class="n">${s}%</td><td>${gtag(letter(s))}</td></tr>`;
+        if (fb) l += `<tr><td colspan="3" class="fb">↳ ${fb}</td></tr>`;
+      });
+      l += `<tr class="pending"><td>Lab grade (populated at semester end)</td><td class="n">— / 100</td><td></td></tr>`;
+      l += `<tr class="pending"><td>SI attendance extra credit (populated at semester end)</td><td class="n">— / 15</td><td></td></tr>`;
+      $("lab-t").innerHTML = l;
+      $("labw").innerHTML = LAB_PARTS.map((p) => `<tr><td>${p.name}</td><td class="n">${f2(p.w)}%</td><td>${p.posted}</td></tr>`).join("")
+        + `<tr class="tot"><td>Lab total</td><td class="n">25.00%</td><td></td></tr>`;
+    }
+
+    /* ===== controls ===== */
+    function bindPair(rid, nid, key, parse = parseFloat) {
+      const r = $(rid), n = $(nid);
+      r.value = n.value = S[key];
+      const set = (v) => { if (isNaN(v)) return; S[key] = v; r.value = n.value = v; renderAll(); };
+      r.addEventListener("input", () => set(parse(r.value)));
+      n.addEventListener("change", () => set(parse(n.value)));
+    }
+    bindPair("lab-r", "lab", "lab");
+    bindPair("avg-r", "avg", "avg");
+    bindPair("si-r", "si", "si", (v) => parseInt(v, 10));
+    $("nocurve").addEventListener("change", (e) => { S.nocurve = e.target.checked; renderAll(); });
+    $("usesplit").addEventListener("change", (e) => { S.usesplit = e.target.checked; renderAll(); });
+    $("labparts").innerHTML = LAB_PARTS.map((p) => `<div class="ctl"><label for="lp-${p.key}">${p.name} · ${f2(p.w)}%${p.key === "ws" ? "" : ' <span class="assumed">ASSUMED</span>'}</label>
+      <div class="row"><input type="number" id="lp-${p.key}" min="0" max="100" step="0.1" value="${S.parts[p.key]}"><span class="hint">${p.posted}</span></div></div>`).join("");
+    LAB_PARTS.forEach((p) => $("lp-" + p.key).addEventListener("change", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { S.parts[p.key] = v; renderAll(); } }));
+    $("wi").value = S.wi;
+    $("wi").addEventListener("input", (e) => { S.wi = parseInt(e.target.value, 10); renderChart(); renderWhatIf(); });
+
+    function tick() {
+      const ms = FINAL_AT - new Date();
+      if (ms <= 0) { $("t-cd").textContent = "DONE"; return; }
+      const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24;
+      $("t-cd").textContent = `${d}d ${h}h`;
+    }
+
+    renderLedgers();
+    renderAll();
+    tick(); setInterval(tick, 60000);
+    renderMathInElement(document.body, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\(", right: "\\)", display: false }], throwOnError: false });
+  </script>
+</body>
+</html>

@@ -27,6 +27,9 @@ assets/
   js/quiz-engine.js                shared quiz renderer, grader and explanation panel
   js/slides.js                     slide-deck list (SLIDE_DECKS), read by the hub and the slide viewer
   vendor/katex/                    KaTeX 0.16 + mhchem + auto-render, bundled for offline use (MIT)
+grades/
+  index.html                       grade ledger: posted grades, syllabus weights, final-exam score needed per letter
+                                   (lab %, class-average curve and SI weeks are adjustable assumptions); edit HW / EXAMS / LAB in its script
 slides/
   viewer.html                      slide viewer: viewer.html?d=ch06 shows that deck's PDF, with deck picker, Open PDF, .pptx download
   decks/                           181.N_Ch_N_2026.pptx (original) + .pdf (LibreOffice render, hidden slides included);
