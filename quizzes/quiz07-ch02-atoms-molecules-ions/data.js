@@ -14,6 +14,7 @@
  *  - Slide 43 notes say "Answer: b" but the slide shows no options; the worked value is 35.5 a.m.u.
  *  - Slide 29 calls the neutrino "massless": neutrinos have a tiny nonzero mass, and β⁻ decay emits
  *    an electron ANTIneutrino.
+ *  - Slide 8's figure prints the N₂O₅ atom ratio as "2:85"; it is 2:5. (The crop in img/ carries it.)
  *  - Slide 5 (hidden, no question) credits general relativity with changing mass conservation; mass–
  *    energy equivalence (E = mc²) is special relativity (1905).
  *
@@ -62,14 +63,14 @@
         n: 3, points: 1, type: "numeric", src: "Added · slide 7",
         prompt: R`Methane burns: $\ce{CH4 + 2O2 -> CO2 + 2H2O}$. Starting from 16 g of $\ce{CH4}$ and 64 g of $\ce{O2}$, the reaction produces 44 g of $\ce{CO2}$. What total mass of water forms?`,
         answer: 36, rtol: 1e-9, unit: "g", answerText: "36 g",
-        why: R`Conservation of mass: $16 + 64 = 80$ g of reactants, so $80 - 44 = 36$ g of $\ce{H2O}$ ($2 \times 18$ g).`,
+        why: R`<b>Conservation of mass:</b> $16 + 64 = 80$ g of reactants, so $80 - 44 = 36$ g of $\ce{H2O}$.<br><b>Stoichiometry (same answer):</b> $16\ \text{g}\ \ce{CH4} / 16.0\ \text{g/mol} = 1.00$ mol, and $64\ \text{g}\ \ce{O2} / 32.0\ \text{g/mol} = 2.00$ mol: exactly the 1 : 2 ratio, so nothing is left over. $1.00\ \text{mol}\ \ce{CH4} \times \dfrac{2\ \text{mol}\ \ce{H2O}}{1\ \text{mol}\ \ce{CH4}} = 2.00$ mol $\ce{H2O}$; $2.00\ \text{mol} \times 18.0\ \text{g/mol} = 36.0$ g. An answer of 18 g forgets the coefficient 2 on $\ce{H2O}$.`,
       },
       {
         n: 4, points: 1, type: "numeric", src: "Added · slide 8",
-        prompt: R`The mass ratio N:O is 14:16 in NO and 28:80 in $\ce{N2O5}$. For a fixed mass of nitrogen, how many times more oxygen does $\ce{N2O5}$ contain than NO?`,
+        prompt: R`By mass, NO is 14 g N : 16 g O, and $\ce{N2O5}$ is 28 g N : 80 g O. Take a sample of each that contains 28 g of nitrogen. How many times as much oxygen does the $\ce{N2O5}$ sample contain as the NO sample?`,
         figure: { img: "img/s08_nitrogen_oxides.png", alt: "Five nitrogen oxides drawn as atoms: NO 14:16 (1:1), NO2 14:32 (1:2), N2O 28:16 (2:1), N2O2 28:32 (2:2), N2O5 28:80 (2:5); mass ratio and atom ratio rows" },
         answer: 2.5, rtol: 1e-6, answerText: R`2.5 (a 5:2 whole-number ratio)`,
-        why: R`g O per g N: NO $= 16/14 = 1.143$; $\ce{N2O5} = 80/28 = 2.857$. Ratio $= 2.857/1.143 = 2.5 = 5/2$. The slide writes the same comparison the other way up: $\dfrac{28:80}{14:16} = \dfrac{28\times16}{14\times80} = \dfrac{2}{5}$. Either way, a ratio of small whole numbers: the law of multiple proportions.`,
+        why: R`Scale NO up to 28 g of N: $14 : 16 \to 28 : 32$, so 32 g of O. $\ce{N2O5}$ already has 28 g of N with 80 g of O. Ratio: $80 / 32 = 2.5 = 5/2$. Per atom it's the same: NO has 1 O per N, $\ce{N2O5}$ has $5/2$ O per N. A ratio of small whole numbers (5 : 2): the law of multiple proportions. The slide writes it the other way up: $\dfrac{28:80}{14:16} = \dfrac{28\times16}{14\times80} = \dfrac{2}{5}$. <b>Figure erratum:</b> the atom ratio printed under $\ce{N2O5}$ reads "2:85"; it should be 2:5.`,
       },
       {
         n: 5, points: 1, type: "numeric", src: "Slide 9 · HW",
@@ -87,7 +88,7 @@
       },
       {
         n: 7, points: 1, type: "single", src: "Slide 11 · YOUR TURN · hidden",
-        prompt: R`Same compounds: A contains 1.333 g of oxygen per gram of carbon; B contains 2.666 g of oxygen per gram of carbon. If compound A has an equal number of oxygen and carbon atoms, what can we conclude about the composition of compound B?`,
+        prompt: R`Carbon and oxygen form two different compounds. Compound A contains 1.333 g of oxygen per gram of carbon; compound B contains 2.666 g of oxygen per gram of carbon. If compound A has an equal number of oxygen and carbon atoms, what can we conclude about the composition of compound B?`,
         options: [
           { text: "Compound B has twice as many oxygen atoms per carbon atom as compound A.", correct: true, why: R`Twice the O mass per gram of C means twice the O atoms per C atom. A is CO, B is $\ce{CO2}$. <b>Deck erratum:</b> the slide's speaker notes say "Answer: b"; that is backwards.` },
           { text: "Compound B has half as many oxygen atoms per carbon atom as compound A.", correct: false, why: R`B has <em>more</em> oxygen per gram of carbon (2.666 g vs 1.333 g), not less. (This is the option the deck's notes mark; see the explanation for the correct option.)` },
@@ -341,7 +342,7 @@
       },
       {
         n: 33, points: 1, type: "single", src: "Slide 36 · YOUR TURN · hidden",
-        prompt: R`Same atom, 15 protons. Can we tell how many neutrons it has?`,
+        prompt: R`An atom has 15 protons. Can we tell how many neutrons it has?`,
         options: [
           { text: "Yes, 15: neutrons always equal protons", correct: false, why: R`Only sometimes for light elements; heavy ones have far more neutrons (e.g. ¹⁹⁷Au: 79 p, 118 n).` },
           { text: "No: we need the mass number (neutrons = mass number − atomic number)", correct: true, why: R`The number of protons fixes the element, not the isotope. ³¹P has 16 neutrons, ³²P has 17.` },
@@ -431,7 +432,7 @@
       },
       {
         n: 45, points: 1, type: "numeric", src: "Added · slide 44",
-        prompt: R`Same boron data. What percent of natural boron is $\ce{^{11}B}$?`,
+        prompt: R`Boron has two natural isotopes: $\ce{^{10}B}$ (10.01 amu) and $\ce{^{11}B}$ (11.01 amu). Its atomic weight is 10.81 a.m.u. What percent of natural boron is $\ce{^{11}B}$?`,
         answer: 80, rtol: 0.01, unit: "%",
         why: R`Let $x$ = fraction of ¹¹B: $11.01x + 10.01(1-x) = 10.81 \Rightarrow 10.01 + 1.00x = 10.81 \Rightarrow x = 0.80$. So 80% ¹¹B, 20% ¹⁰B.`,
       },
@@ -662,7 +663,7 @@
       },
       {
         n: 66, points: 1, type: "single", src: "Slide 69 · HW (b)",
-        prompt: R`Same compound (O:C mass ratio 1.33). Given atomic weights C = 12.0 a.m.u. and O = 16.0 a.m.u., what is its empirical formula?`,
+        prompt: R`A compound of carbon and oxygen decomposes into 0.429 g of carbon and 0.571 g of oxygen (O:C mass ratio 1.33). Given atomic weights C = 12.0 a.m.u. and O = 16.0 a.m.u., what is its empirical formula?`,
         options: [
           { text: R`$\ce{C2O3}$`, correct: false, why: R`$\dfrac{3(16.0)}{2(12.0)} = 2.00$.` },
           { text: "CO", correct: true, why: R`$\dfrac{1(16.0)}{1(12.0)} = 1.33$: matches.` },
