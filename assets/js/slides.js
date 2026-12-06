@@ -10,7 +10,7 @@ window.SLIDE_DECKS = [
   },
   {
     key: "ch02", chapter: "Ch. 2", title: "Atoms, Molecules, and Ions", file: "181.2_Ch_2_2026",
-    slides: 82, hidden: 22, pdfMB: 5.0, pptxMB: 14.7, quiz: null,
+    slides: 82, hidden: 22, pdfMB: 5.0, pptxMB: 14.7, quiz: "quizzes/quiz07-ch02-atoms-molecules-ions/index.html",
     topics: ["Dalton's theory", "Electron & Millikan", "Radioactivity", "Isotopes & atomic weight", "Periodic table", "Formulas", "Ions", "Bond types"],
   },
   {

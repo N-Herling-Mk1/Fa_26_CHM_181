@@ -48,6 +48,10 @@ quizzes/
     data.js                        53 questions from the Ch. 1 lecture deck (9 hidden slides included) + added table drills, keys, explanations
     prefix-match.html              Prefix Match: timed click-to-pair game over the slide-47 SI prefix table (4 modes, best times per device)
     img/                           figures cropped from the deck (molecules, classification flowchart, spheres)
+  quiz07-ch02-atoms-molecules-ions/
+    index.html                     quiz page
+    data.js                        77 questions from the Ch. 2 lecture deck (hidden slides included) + added drills, keys, explanations, deck errata
+    img/                           figures cropped from the deck (nitrogen oxides, gold foil, periodic table)
   quiz02-ch08-chemical-bonding/
     index.html                     quiz page
     data.js                        56 questions (47 from the Ch. 8 lecture deck + 9 added), keys, explanations
