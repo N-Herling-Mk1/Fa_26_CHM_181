@@ -34,9 +34,11 @@ periodic/
 grades/
   index.html                       grade ledger: posted grades, syllabus weights, final-exam score needed per letter
                                    (lab %, class-average curve and SI weeks are adjustable assumptions); edit HW / EXAMS / LAB in its script
+tools/
+  unhide_slides.py                 clears PowerPoint's Hide Slide flag on every slide of the given .pptx files, in place
 slides/
   viewer.html                      slide viewer: viewer.html?d=ch06 shows that deck's PDF, with deck picker, Open PDF, .pptx download
-  decks/                           181.N_Ch_N_2026.pptx (original) + .pdf (LibreOffice render, hidden slides included);
+  decks/                           181.N_Ch_N_2026.pptx (original, Hide Slide flags cleared) + .pdf (LibreOffice render, all slides);
                                    Ch. 10 and Ch. 11 are the 2025 decks (181.10_Ch_10_2025, 181.11_Ch_11_2025)
 quizzes/
   quiz01-lewis-structures/
@@ -109,7 +111,9 @@ hw/
 
 ## Adding a slide deck
 
-1. Put `181.N_Ch_N_2026.pptx` in `slides/decks/` and export the PDF next to it with hidden slides included:
+1. Put `181.N_Ch_N_2026.pptx` in `slides/decks/` and clear the instructor's Hide Slide flags (count them first for `hidden` in step 2):
+   `python tools/unhide_slides.py slides/decks/181.N_Ch_N_2026.pptx`
+   then export the PDF next to it with every slide included:
    `soffice --headless --convert-to 'pdf:impress_pdf_Export:{"ExportHiddenSlides":{"type":"boolean","value":"true"}}' --outdir slides/decks slides/decks/181.N_Ch_N_2026.pptx`
 2. Append an entry to `SLIDE_DECKS` in `assets/js/slides.js` (`key`, `chapter`, `title`, `file` without extension, slide counts, file sizes, `topics`, and `quiz` if the chapter has one).
 

@@ -1,6 +1,7 @@
 /* Lecture slide decks: one entry per chapter deck. Shared by the hub (index.html) and the
    viewer (slides/viewer.html?d=<key>). Files live in slides/decks/<file>.pdf and <file>.pptx.
-   The PDF is a LibreOffice render of the .pptx with hidden slides included; the .pptx is the original.
+   Every slide is shown: the instructor's "Hide Slide" flags were cleared in each .pptx (tools/unhide_slides.py),
+   and the PDF is a LibreOffice render of all slides. hidden = how many slides the instructor had hidden (now unhidden).
    quiz: path (from the repo root) of that chapter's deck quiz, or null. */
 window.SLIDE_DECKS = [
   {
@@ -15,12 +16,12 @@ window.SLIDE_DECKS = [
   },
   {
     key: "ch03", chapter: "Ch. 3", title: "Chemical Reactions and Stoichiometry", file: "181.3_Ch_3_2026",
-    slides: 64, hidden: 15, pdfMB: 3.2, pptxMB: 4.3, quiz: null,
+    slides: 64, hidden: 15, pdfMB: 3.2, pptxMB: 4.2, quiz: null,
     topics: ["Molecular weight", "Percent composition", "The mole", "Balancing equations", "Limiting reactants", "Empirical formulas"],
   },
   {
     key: "ch04", chapter: "Ch. 4", title: "Reactions in Aqueous Solutions", file: "181.4_Ch_4_2026",
-    slides: 87, hidden: 35, pdfMB: 3.6, pptxMB: 13.3, quiz: null,
+    slides: 87, hidden: 35, pdfMB: 3.6, pptxMB: 13.4, quiz: null,
     topics: ["Solvation", "Electrolytes & solubility", "Precipitation", "Net ionic equations", "Acids & bases", "Molarity", "Redox & activity series"],
   },
   {
@@ -45,12 +46,12 @@ window.SLIDE_DECKS = [
   },
   {
     key: "ch10", chapter: "Ch. 10", title: "Gases", file: "181.10_Ch_10_2025",
-    slides: 69, hidden: 21, pdfMB: 3.2, pptxMB: 6.1, quiz: "quizzes/quiz04-ch10-gases/index.html",
+    slides: 69, hidden: 21, pdfMB: 3.2, pptxMB: 6.4, quiz: "quizzes/quiz04-ch10-gases/index.html",
     topics: ["Pressure", "Boyle / Charles / Avogadro", "STP", "Ideal gas law", "Gas density", "Dalton", "Kinetic-molecular theory", "Effusion", "Real gases"],
   },
   {
     key: "ch11", chapter: "Ch. 11", title: "Liquids, Solids, and Intermolecular Forces", file: "181.11_Ch_11_2025",
-    slides: 62, hidden: 16, pdfMB: 2.6, pptxMB: 7.2, quiz: "quizzes/quiz05-ch11-liquids-solids/index.html",
+    slides: 62, hidden: 16, pdfMB: 2.6, pptxMB: 7.6, quiz: "quizzes/quiz05-ch11-liquids-solids/index.html",
     topics: ["Dispersion", "Dipole–dipole", "Hydrogen bonding", "Ion–dipole", "Heating curves", "Calorimetry", "Vapor pressure", "Phase diagrams"],
   },
 ];

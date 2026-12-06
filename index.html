@@ -33,7 +33,7 @@
       <div>
         <p class="kicker">CHEM 181 // Principles of Modern Chemistry // Fall 2026</p>
         <h1>Study Hub</h1>
-        <p class="lede">Lecture slides, one quiz per lecture deck, past exams, worked homework sets, and the ACS study guide. Each deck quiz collects every question the deck asks or proposes (YOUR TURN slides, homework and past-exam examples, hidden slides included), graded on the spot with an explanation for every option. Every card has a <b>↗</b> button that opens it in a new tab.</p>
+        <p class="lede">Lecture slides, one quiz per lecture deck, past exams, worked homework sets, and the ACS study guide. Each deck quiz collects every question the deck asks or proposes (YOUR TURN slides, homework and past-exam examples, including slides the instructor had hidden), graded on the spot with an explanation for every option. Every card has a <b>↗</b> button that opens it in a new tab.</p>
         <p class="readout" id="readout" aria-live="polite"></p>
       </div>
       <a class="repo-card" href="https://github.com/N-Herling-Mk1/Fa_26_CHM_181" target="_blank" rel="noopener"
@@ -277,7 +277,7 @@
           <span class="chap-row"><span class="chap">${d.chapter}</span>${d.quiz ? `<a class="dl quiz" href="${d.quiz}" title="Go to this chapter's deck quiz">Deck quiz →</a>` : ""}</span>
           <span class="title">${d.title}</span>
           <span class="topics">${d.topics.map((t) => `<span>${t}</span>`).join("")}</span>
-          <span class="meta">${d.slides} slides · incl. ${d.hidden} hidden · PDF ${d.pdfMB} MB</span>
+          <span class="meta">${d.slides} slides · ${d.hidden} unhidden · PDF ${d.pdfMB} MB</span>
           <span class="actions">
             <a class="go" href="${view}">View <b aria-hidden="true">→</b></a>
             ${newTab(view, d.chapter + " slides")}

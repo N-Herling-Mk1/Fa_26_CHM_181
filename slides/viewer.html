@@ -76,7 +76,7 @@
       const pdf = `decks/${d.file}.pdf`, pptx = `decks/${d.file}.pptx`;
       document.title = `${d.chapter} slides — ${d.title} · CHEM 181`;
       $("deck-title").textContent = `${d.chapter} — ${d.title}`;
-      $("deck-meta").textContent = `${d.slides} slides · incl. ${d.hidden} hidden`;
+      $("deck-meta").textContent = `${d.slides} slides · ${d.hidden} unhidden`;
       $("btn-pdf").href = $("alt-pdf").href = pdf;
       $("btn-pdf").title = `Open the PDF (${d.pdfMB} MB) in a new tab`;
       $("btn-pptx").href = $("alt-pptx").href = pptx;
