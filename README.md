@@ -54,6 +54,10 @@ quizzes/
     index.html                     quiz page
     data.js                        77 questions from the Ch. 2 lecture deck (hidden slides included) + added drills, keys, explanations, deck errata
     img/                           figures cropped from the deck (nitrogen oxides, gold foil, periodic table)
+  quiz08-ch03-reactions-stoichiometry/
+    index.html                     quiz page
+    data.js                        60 questions from the Ch. 3 lecture deck (formerly hidden slides included) + added drills, keys, explanations, deck errata
+    img/                           figures from the deck (urea, H2/O2 and N2/H2 particle boxes)
   quiz02-ch08-chemical-bonding/
     index.html                     quiz page
     data.js                        56 questions (47 from the Ch. 8 lecture deck + 9 added), keys, explanations

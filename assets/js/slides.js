@@ -16,7 +16,7 @@ window.SLIDE_DECKS = [
   },
   {
     key: "ch03", chapter: "Ch. 3", title: "Chemical Reactions and Stoichiometry", file: "181.3_Ch_3_2026",
-    slides: 64, hidden: 15, pdfMB: 3.2, pptxMB: 4.2, quiz: null,
+    slides: 64, hidden: 15, pdfMB: 3.2, pptxMB: 4.2, quiz: "quizzes/quiz08-ch03-reactions-stoichiometry/index.html",
     topics: ["Molecular weight", "Percent composition", "The mole", "Balancing equations", "Limiting reactants", "Empirical formulas"],
   },
   {
