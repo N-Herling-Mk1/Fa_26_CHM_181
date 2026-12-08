@@ -91,6 +91,14 @@ acs/                               ACS Exams General Chemistry study guide (pers
     index.html                     chapter page (same engine as the quizzes)
     data.js                        Ch. 1: study questions SQ-1..9 + practice questions PQ-1..30, guide key, own explanations
     img/                           SQ-1 and PQ-16 figures redrawn as SVG, periodic table
+  acs-ch02-electronic-structure/
+    index.html                     chapter page (same engine as the quizzes)
+    data.js                        Ch. 2: study questions SQ-1..11 + practice questions PQ-1..30, guide key, own explanations
+    img/                           SQ-2 energy diagram, PQ-6 Bohr model, PQ-16 orbital diagrams (SVG), periodic table
+  acs-ch03-formula-calculations-mole/
+    index.html                     chapter page (same engine as the quizzes)
+    data.js                        Ch. 3: study questions SQ-1..8 + practice questions PQ-1..30, guide key, own explanations
+    img/                           periodic table
 hw/
   hw-ch10-gases/
     index.html                     homework page (same engine and layout as the quizzes)
