@@ -60,6 +60,10 @@ quizzes/
   quiz09-sig-figs/
     index.html                     quiz page (Ch. 1 drill, linked from the Ch. 1 quiz and its own hub card)
     data.js                        45 significant-figure questions written for the site: counting, rounding, × ÷, + −, mixed, exact numbers
+  quiz10-strong-acids-bases/
+    index.html                     quiz page (Ch. 4 drill; own hub card, linked from the ACS Ch. 5 top bar)
+    data.js                        32 questions on Ch. 4 slide 39 (Table 4.2): the course's 7 strong acids (HClO3 included), lookalikes,
+                                   oxyacid names, major species, net ionic equations, strong bases, [H+]/[OH-]
   quiz08-ch03-reactions-stoichiometry/
     index.html                     quiz page
     data.js                        60 questions from the Ch. 3 lecture deck (formerly hidden slides included) + added drills, keys, explanations, deck errata
