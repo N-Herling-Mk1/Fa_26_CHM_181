@@ -53,7 +53,13 @@ quizzes/
   quiz07-ch02-atoms-molecules-ions/
     index.html                     quiz page
     data.js                        77 questions from the Ch. 2 lecture deck (hidden slides included) + added drills, keys, explanations, deck errata
+    table-names.html               Table Names: name every family, block, group and period of the periodic table. Match mode (pick a name,
+                                   click its region) or Type mode (a region lights up, type its name; spelling is checked, close misspellings
+                                   are flagged, Reveal sends the region to the back). Six sets; best time per mode + set per device
     img/                           figures cropped from the deck (nitrogen oxides, gold foil, periodic table)
+  quiz09-sig-figs/
+    index.html                     quiz page (Ch. 1 drill, linked from the Ch. 1 quiz and its own hub card)
+    data.js                        45 significant-figure questions written for the site: counting, rounding, × ÷, + −, mixed, exact numbers
   quiz08-ch03-reactions-stoichiometry/
     index.html                     quiz page
     data.js                        60 questions from the Ch. 3 lecture deck (formerly hidden slides included) + added drills, keys, explanations, deck errata
@@ -132,6 +138,7 @@ hw/
 - Deck quizzes tag each question with its source slide (hidden slides are marked) and can attach collapsible reference figures (periodic table, electronegativities, bond enthalpies).
 - **Check** grades one question right away; **Grade all** grades everything. The top bar shows progress and the total score.
 - The side panel (a drawer on narrow screens) lists every option with the key, your choice, ✓/✗, and why. **Peek** shows the key without grading.
+- After grading, a correct option you did not pick is marked **▶ Correct answer** (amber arrow, dashed green frame), not ✗. A red ✗ only ever marks an option you picked that is wrong.
 - Multi-select questions use right-minus-wrong scoring per option, which reproduces the original quiz's partial scores (for example $(6-1)/7 = 0.714$).
 - Answers persist in `localStorage` per quiz, and **Reset** clears them.
 
@@ -152,7 +159,7 @@ hw/
 ## Adding a quiz
 
 1. Copy `quizzes/quiz01-lewis-structures/` to a new folder.
-2. Rewrite `data.js`. Question types are `single`, `multi`, `match` and `numeric` (`answer`, optional `tol`, `unit`; accepts `1.5`, `3/2`, `1 1/2`). The field reference is at the top of `quizzes/quiz02-ch08-chemical-bonding/data.js`. Math goes in `$...$`, and chemical formulas in `\ce{...}`.
+2. Rewrite `data.js`. Question types are `single`, `multi`, `match`, `numeric` (`answer`, optional `tol`, `unit`; accepts `1.5`, `3/2`, `1 1/2`) and `sigfig` (`answer` = the rounded value, `sf` = required significant figures; graded on the value and on how many sig figs are written, so `2.5` fails where `2.50` is asked; trailing zeros count only with a written decimal point). The field reference is at the top of `quizzes/quiz02-ch08-chemical-bonding/data.js`. Math goes in `$...$`, and chemical formulas in `\ce{...}`.
 3. Give the quiz a unique `id`, then add an entry to `DECKS` (or `EXAMS`) in the root `index.html` with the same `id`, the question count as `total`, and its `href`. The card shows saved progress from that `id`.
 
 ## Adding or finishing a homework set

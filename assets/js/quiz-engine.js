@@ -24,11 +24,13 @@
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.answers) state = Object.assign(state, s); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
+  // typed answers: "numeric" (value only) and "sigfig" (value AND significant-figure count)
+  const TYPED = (q) => q.type === "numeric" || q.type === "sigfig";
   const answerOf = (q) => {
     const a = state.answers[q.n];
     if (q.type === "multi") return Array.isArray(a) ? a : [];
     if (q.type === "match") return a && typeof a === "object" ? a : {};
-    if (q.type === "numeric") return typeof a === "string" ? a : "";
+    if (TYPED(q)) return typeof a === "string" ? a : "";
     return typeof a === "number" ? a : null;
   };
   const isAnswered = (q) => {
@@ -36,7 +38,7 @@
     const a = answerOf(q);
     if (q.type === "multi") return a.length > 0;
     if (q.type === "match") return q.items.some((_, i) => a[i]);
-    if (q.type === "numeric") return a.trim() !== "";
+    if (TYPED(q)) return a.trim() !== "";
     return a !== null;
   };
 
@@ -55,13 +57,36 @@
   const tolOf = (q) => (q.rtol ? q.rtol * Math.abs(q.answer) : (q.tol ?? 1e-9));
   const numOk = (q) => { const x = parseNum(answerOf(q)); return isFinite(x) && Math.abs(x - q.answer) <= tolOf(q) + 1e-9; };
 
+  // significant figures of a typed number (as written). Rules: nonzero digits count; captive zeros count;
+  // leading zeros never count; trailing zeros count only when a decimal point is written ("1500." = 4,
+  // "1500" = 2: ambiguous trailing zeros are taken as not significant). Scientific notation: the mantissa decides.
+  function sigFigs(str) {
+    let t = String(str).trim().replace(/[\u2212\u2013]/g, "-").replace(/,/g, "").replace(/\s+/g, "");
+    t = t.replace(/[x×*·]10\^\(?[+-]?\d+\)?$/i, "").replace(/e[+-]?\d+$/i, "").replace(/^[+-]/, "");
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
+    const dot = t.includes(".");
+    let d = t.replace(".", "").replace(/^0+/, "");
+    if (!d) return dot ? Math.max(1, (t.split(".")[1] || "").length) : 1;   // "0.00" style zero
+    if (!dot) d = d.replace(/0+$/, "");
+    return d.length;
+  }
+  // sigfig: the value must equal the rounded key (relative 1e-9) AND be written with q.sf significant figures
+  const sfParts = (q) => {
+    const a = answerOf(q), x = parseNum(a);
+    const valueOk = isFinite(x) && Math.abs(x - q.answer) <= 1e-9 * Math.abs(q.answer) + 1e-300;
+    const n = sigFigs(a);
+    return { valueOk, n, countOk: n === q.sf };
+  };
+  const sfOk = (q) => { const p = sfParts(q); return p.valueOk && p.countOk; };
+  const typedOk = (q) => (q.type === "sigfig" ? sfOk(q) : numOk(q));
+
   // ---------------- scoring ----------------
   // multi: right-minus-wrong over all options, floored at 0 (matches the original quiz's scores)
   function score(q) {
     if (!isAnswered(q)) return 0;          // unanswered questions earn nothing
     const a = answerOf(q);
     if (q.type === "single") return a !== null && q.options[a].correct ? q.points : 0;
-    if (q.type === "numeric") return numOk(q) ? q.points : 0;
+    if (TYPED(q)) return typedOk(q) ? q.points : 0;
     if (q.type === "match") {
       const right = q.items.filter((it, i) => a[i] === it.answer).length;
       return (q.points * right) / q.items.length;
@@ -122,7 +147,7 @@
       refresh(q);
       return;
     }
-    if (q.type === "numeric") {
+    if (TYPED(q)) {
       const wrap = el("div", { class: "numeric" });
       const inp = el("input", { type: "text", inputmode: "decimal", autocomplete: "off", spellcheck: false, "aria-label": "Answer" });
       inp.value = answerOf(q);
@@ -130,6 +155,7 @@
       inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { grade(q); setCurrent(q.n, false); } });
       wrap.appendChild(inp);
       if (q.unit) wrap.appendChild(el("span", { class: "unit" }, q.unit));
+      if (q.type === "sigfig") wrap.appendChild(el("span", { class: "sf-hint" }, `write it with ${q.sf} sig fig${q.sf === 1 ? "" : "s"} · scientific notation OK (4.50e-3, 4.50x10^-3)`));
       body.appendChild(wrap);
     } else if (q.type === "match") {
       const grid = el("div", { class: "match" });
@@ -204,11 +230,11 @@
     const a = answerOf(q);
     const graded = !!state.graded[q.n];
     card.classList.toggle("graded", graded);
-    if (q.type === "numeric") {
+    if (TYPED(q)) {
       const inp = card.querySelector(".numeric input");
       if (document.activeElement !== inp) inp.value = a;
-      inp.classList.toggle("right", graded && numOk(q));
-      inp.classList.toggle("wrong", graded && !numOk(q));
+      inp.classList.toggle("right", graded && typedOk(q));
+      inp.classList.toggle("wrong", graded && !typedOk(q));
     } else if (q.type === "match") {
       card.querySelectorAll("select").forEach((s, i) => {
         s.value = a[i] || "";
@@ -221,10 +247,12 @@
         li.querySelector("input").checked = chosen;
         li.classList.toggle("sel", chosen);
         const o = q.options[i];
-        const ok = chosen === !!o.correct;
+        // right = picked and keyed; wrong = picked but not keyed; missed = keyed but not picked.
+        // A missed key gets its own mark so it can't be read as "this option is wrong".
         li.classList.toggle("keyed", graded && !!o.correct);
-        li.classList.toggle("right", graded && chosen && ok);
-        li.classList.toggle("wrong", graded && !ok);
+        li.classList.toggle("right", graded && chosen && !!o.correct);
+        li.classList.toggle("wrong", graded && chosen && !o.correct);
+        li.classList.toggle("missed", graded && !chosen && !!o.correct);
       });
     }
     const status = $(".status", card);
@@ -324,13 +352,19 @@
     } else {
       const a = answerOf(q);
       h += graded
-        ? `<div class="sub">Score ${fmt(score(q))} / ${fmt(q.points)}${q.bonus ? " (bonus)" : ""} · ${q.type === "multi" ? "right-minus-wrong per option" : q.type === "match" ? "per item" : q.type === "numeric" ? (q.rtol ? `numeric, ±${fmt(q.rtol * 100)}% accepted` : q.tol ? `numeric, ±${q.tol} accepted` : "numeric, exact") : "all or nothing"}</div>`
+        ? `<div class="sub">Score ${fmt(score(q))} / ${fmt(q.points)}${q.bonus ? " (bonus)" : ""} · ${q.type === "multi" ? "right-minus-wrong per option" : q.type === "match" ? "per item" : q.type === "sigfig" ? `value and sig-fig count (${q.sf}) must both match` : q.type === "numeric" ? (q.rtol ? `numeric, ±${fmt(q.rtol * 100)}% accepted` : q.tol ? `numeric, ±${q.tol} accepted` : "numeric, exact") : "all or nothing"}</div>`
         : `<div class="sub">Peeking: answer key shown, not graded.</div>`;
-      if (q.type === "numeric") {
-        const ok = numOk(q);
+      if (TYPED(q)) {
+        const ok = typedOk(q);
         const cls = graded ? (ok ? "right" : "wrong") : "peek";
+        let sfChips = "";
+        if (graded && q.type === "sigfig" && a.trim()) {
+          const p = sfParts(q);
+          sfChips = `<span class="chip ${p.valueOk ? "v-right" : "v-wrong"}">value ${p.valueOk ? "✓" : "✗"}</span>` +
+            `<span class="chip ${p.countOk ? "v-right" : "v-wrong"}">${isFinite(p.n) ? p.n : "?"} sig fig${p.n === 1 ? "" : "s"} written · need ${q.sf}</span>`;
+        }
         h += `<div class="ex ${cls}"><div class="what"><strong>Answer:</strong> ${q.answerText || q.answer}${q.unit ? " " + q.unit : ""}</div>
-          <div class="chips">${graded ? `<span class="chip">You: ${a.trim() ? a.replace(/</g, "&lt;") : "—"}</span><span class="chip ${ok ? "v-right" : "v-wrong"}">${ok ? "✓ right" : "✗ wrong"}</span>` : ""}</div>
+          <div class="chips">${graded ? `<span class="chip">You: ${a.trim() ? a.replace(/</g, "&lt;") : "—"}</span><span class="chip ${ok ? "v-right" : "v-wrong"}">${ok ? "✓ right" : "✗ wrong"}</span>${sfChips}` : ""}</div>
           <div class="why">${q.why || ""}</div></div>`;
       } else if (q.type === "match") {
         q.items.forEach((it, i) => {
@@ -345,11 +379,13 @@
         q.options.forEach((o, i) => {
           const chosen = q.type === "multi" ? a.includes(i) : a === i;
           const ok = chosen === !!o.correct;
-          const cls = graded ? (ok ? "right" : "wrong") : "peek";
+          const cls = graded ? (ok ? "right" : o.correct ? "missed" : "wrong") : "peek";
           const keyChip = q.type === "multi"
             ? (o.correct ? `<span class="chip key-yes">Key: select</span>` : `<span class="chip key-no">Key: leave blank</span>`)
             : (o.correct ? `<span class="chip key-yes">Correct answer</span>` : `<span class="chip key-no">Incorrect</span>`);
-          const youChip = graded ? `<span class="chip">You: ${chosen ? "selected" : "not selected"}</span><span class="chip ${ok ? "v-right" : "v-wrong"}">${ok ? "✓ right" : "✗ wrong"}</span>` : "";
+          const verdictChip = ok ? `<span class="chip v-right">✓ right</span>`
+            : o.correct ? `<span class="chip v-missed">◀ missed: this is the key</span>` : `<span class="chip v-wrong">✗ wrong pick</span>`;
+          const youChip = graded ? `<span class="chip">You: ${chosen ? "selected" : "not selected"}</span>${verdictChip}` : "";
           h += `<div class="ex ${cls}"><div class="what">${optLabel(q, o)}</div><div class="chips">${keyChip}${youChip}</div><div class="why">${o.why}</div></div>`;
         });
       }

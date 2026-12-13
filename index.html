@@ -141,10 +141,18 @@
         game: { href: "quizzes/quiz06-ch01-matter-measurement/prefix-match.html", label: "Prefix game" },
       },
       {
+        /* drill: a stand-alone practice set, not built from a deck (left out of the "decks live" count) */
+        chapter: "Ch. 1 · Drill", title: "Significant Figures", drill: true,
+        topics: ["Counting", "Rounding", "× ÷ rule", "+ − rule", "Mixed operations", "Exact numbers", "Sci. notation"],
+        meta: "45 questions · typed answers graded on value + sig figs", id: "chem181-quiz09-sig-figs", total: 45,
+        href: "quizzes/quiz09-sig-figs/index.html", slides: "ch01",
+      },
+      {
         chapter: "Ch. 2", title: "Atoms, Molecules, and Ions",
         topics: ["Mass laws & Dalton", "Electron & nucleus", "Radioactivity", "Isotopes", "Atomic weight", "Periodic table", "Empirical formulas", "Ions & bond types"],
         meta: "77 questions · 82-slide deck", id: "chem181-quiz07-ch02-atoms-molecules-ions", total: 77,
         href: "quizzes/quiz07-ch02-atoms-molecules-ions/index.html", slides: "ch02",
+        game: { href: "quizzes/quiz07-ch02-atoms-molecules-ions/table-names.html", label: "Table names", title: "Name every group, family, period and block of the periodic table" },
       },
       {
         chapter: "Ch. 3", title: "Chemical Reactions and Stoichiometry",
@@ -287,7 +295,7 @@
           ${live ? `<span class="actions">
             <a class="go" href="${d.href}">${done ? (done === d.total ? "Review" : "Continue") : (d.verb || "Start quiz")} <b aria-hidden="true">→</b></a>
             ${newTab(d.href, d.chapter + " " + d.title)}
-            ${d.game ? `<a class="dl" href="${d.game.href}" title="Timed matching game">${d.game.label} ▶</a>` : ""}
+            ${d.game ? `<a class="dl" href="${d.game.href}" title="${esc(d.game.title || "Timed matching game")}">${d.game.label} ▶</a>` : ""}
           </span>` : ""}`;
         box.appendChild(card);
       });
@@ -323,8 +331,9 @@
     render(ACS, "acs");
     const acsLive = ACS.filter((d) => d.href).length;
     document.getElementById("acs-count").textContent = `${acsLive} of ${ACS.length} chapters live · personal study copy`;
-    const live = DECKS.filter((d) => d.href).length;
-    document.getElementById("deck-count").textContent = `${live} deck${live === 1 ? "" : "s"} live · more added as chapters are covered`;
+    const live = DECKS.filter((d) => d.href && !d.drill).length;
+    const drills = DECKS.filter((d) => d.href && d.drill).length;
+    document.getElementById("deck-count").textContent = `${live} deck${live === 1 ? "" : "s"} live${drills ? ` + ${drills} drill${drills === 1 ? "" : "s"}` : ""} · more added as chapters are covered`;
     const nSlides = SLIDES.reduce((t, d) => t + d.slides, 0);
     document.getElementById("slide-count").textContent = `${SLIDES.length} decks · ${nSlides} slides · view in browser, PDF, or original .pptx`;
     const all = [...DECKS, ...EXAMS, ...OTHERS, ...HW, ...ACS].filter((d) => d.href);
